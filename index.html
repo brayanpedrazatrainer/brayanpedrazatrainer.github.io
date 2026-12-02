@@ -92,7 +92,8 @@ form{display:flex;flex-direction:column;gap:16px}
 label{font-size:16px;font-weight:600;color:var(--mute)}
 input{font-family:var(--body);font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:13px 14px;min-height:52px;width:100%}
 input:focus{border-color:var(--gold)}
-#error{font-size:16px;color:#F4ABA3}
+#error,.error{font-size:16px;color:#F4ABA3}
+.btn-long{font-size:clamp(17px,5vw,23px);letter-spacing:1px;padding-left:12px;padding-right:12px}
 .sent{display:flex;flex-direction:column;gap:8px;padding:20px 18px;border-radius:4px;background:var(--bg);border:1.5px solid var(--gold)}
 .sent .t{font-size:26px;line-height:1.05;letter-spacing:.5px;color:var(--gold-hi)}
 .spam{font-size:18px;font-weight:600;line-height:1.4;color:var(--ink);border-left:3px solid var(--gold);padding-left:12px;margin-top:4px}
@@ -201,6 +202,37 @@ footer a{font-size:18px;font-weight:600;letter-spacing:1px;color:var(--mute);tex
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="#E8CC7F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
 </a>
 
+<!-- Lista de espera de la revisión 1:1 (Brevo): oculta. Antes de mostrarla, cambia [día] por la fecha real y quita hidden. -->
+<section id="lista" class="door door-2" aria-label="Lista de espera: Revisión 1:1 de ejercicios con seguridad de reina" hidden>
+<span class="t tag">LISTA DE ESPERA</span>
+<div class="title-block">
+<h2 class="t">Revisión 1:1 de ejercicios</h2>
+<p class="t realm gold-text">con seguridad de reina</p>
+</div>
+<p class="lead">Tu plan según tu ciclo y ejercicios a tu nivel. Abro solo 8 plazas el [día].</p>
+<p class="text">Las de la lista se enteran primero, antes de que lo anuncie en redes. Entrar no te compromete a nada.</p>
+<button type="button" id="lista-abrir" class="btn btn-long" data-boton="lista">Unirte a la lista de espera</button>
+<form id="lista-form" novalidate hidden>
+<div class="field">
+<label for="lista-nombre">Tu nombre</label>
+<input id="lista-nombre" type="text" autocomplete="given-name" name="FIRSTNAME" maxlength="200" required>
+</div>
+<div class="field">
+<label for="lista-correo">Tu mejor correo</label>
+<input id="lista-correo" type="email" autocomplete="email" name="EMAIL" required>
+</div>
+<input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+<input type="hidden" name="locale" value="en">
+<p role="alert" id="lista-error" class="error" hidden></p>
+<button type="submit" class="btn btn-long">Unirte a la lista de espera</button>
+</form>
+<div id="lista-listo" role="status" class="sent" hidden>
+<p class="t">¡Listo, reina! Ya estás en la lista.</p>
+<p class="text">Revisa tu correo en unos minutos, te escribí algo.</p>
+<p class="spam">Si no lo ves, búscalo en spam o promociones.</p>
+</div>
+</section>
+
 <a class="door door-2" data-boton="revision" href="https://calendly.com/brayanpedrazatrainer/revision-1-1-de-ejercicios-con-seguridad-de-reina" target="_blank" rel="noopener" hidden>
 <span class="t tag">PUERTA III · UNO A UNO</span>
 <div class="title-block">
@@ -224,8 +256,9 @@ footer a{font-size:18px;font-weight:600;letter-spacing:1px;color:var(--mute);tex
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbymjm_BFRhoNyzU5VYgvvRkr3CU9KdulP_yHnWITiFf0nlWCocY3dlL1veplDPM0sBw/exec';
 
 // Conteo anónimo de visitas y clics (pestaña "Clics" de la hoja). Sin cookies ni datos personales.
+const enPrueba = new URLSearchParams(location.search).get('ver') === 'lista';
 function contar(evento) {
-  if (location.hostname === 'localhost' || location.protocol === 'file:') return;
+  if (enPrueba || location.hostname === 'localhost' || location.protocol === 'file:') return;
   const origen = new URLSearchParams(location.search).get('utm_source') || 'bio';
   fetch(APPS_SCRIPT_URL, {
     method: 'POST',
@@ -288,6 +321,56 @@ form.addEventListener('submit', async (e) => {
     btn.disabled = false;
     btn.textContent = 'Inscribirme';
     showError('No se pudo enviar. Revisa tu conexión e inténtalo otra vez.');
+  }
+});
+
+// Lista de espera: nombre y correo van directo a Brevo.
+const BREVO_URL = 'https://8bd4487a.sibforms.com/serve/MUIFAGzNnMw7viu1PRJ9WqdtbvDit3C5H3AR4Qi8z_IW3Qw7c50PqOLrgNDMVABrCgRsQ73_xmPnpzgRDZEkXr2yjGY-Csr1HbeqgVBVNuK3do44MtdTxLPzlXC21L5m5RIWn245Bz_D5syjUQqxl7PiWlL6gjJcLh-lwxadnUljGAotbSAYiNvg55O2Eq2KyLXmV9qzb8jxF96ONg==';
+const lista = $('lista-form');
+
+// Enlace de prueba: /?ver=lista muestra la tarjeta aunque esté oculta (esas visitas no se cuentan).
+if (enPrueba) {
+  $('lista').hidden = false;
+  window.addEventListener('load', () => $('lista').scrollIntoView());
+}
+
+$('lista-abrir').addEventListener('click', () => {
+  $('lista-abrir').hidden = true;
+  lista.hidden = false;
+  $('lista-nombre').focus();
+});
+
+function errorLista(msg) {
+  $('lista-error').textContent = msg;
+  $('lista-error').hidden = !msg;
+}
+
+lista.addEventListener('input', () => errorLista(''));
+
+lista.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nombre = $('lista-nombre').value.trim();
+  const correo = $('lista-correo').value.trim().toLowerCase();
+  if (!nombre) return errorLista('Escribe tu nombre.');
+  // Brevo responde "éxito" aunque el correo esté mal escrito: se valida aquí.
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(correo)) return errorLista('Algo no cuadra. Revisa que tu correo esté bien escrito e inténtalo de nuevo.');
+
+  const btn = lista.querySelector('button[type="submit"]');
+  const datos = new FormData(lista);
+  datos.set('FIRSTNAME', nombre);
+  datos.set('EMAIL', correo);
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(BREVO_URL + '?isAjax=1', { method: 'POST', body: datos });
+    const res = await r.json();
+    if (!r.ok || !res.success) throw new Error('Brevo rechazó el registro');
+    lista.hidden = true;
+    $('lista-listo').hidden = false;
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Unirte a la lista de espera';
+    errorLista('Ups, no pudimos guardar tu registro. Inténtalo otra vez en un momento.');
   }
 });
 </script>
