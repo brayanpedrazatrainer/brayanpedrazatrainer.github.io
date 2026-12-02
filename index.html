@@ -41,7 +41,9 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 .hero-copy{position:relative;width:100%;max-width:620px;padding:0 20px;margin-top:clamp(-72px,-9vw,-28px);display:flex;flex-direction:column;align-items:center;gap:14px}
 .hero h1{font-size:clamp(68px,21vw,128px);line-height:.88;letter-spacing:.5px;color:var(--ink);text-shadow:0 6px 30px rgba(0,0,0,.7)}
 .hero h1 span{display:block}
-.rank{font-size:clamp(17px,4.6vw,21px);letter-spacing:4px;color:var(--gold);margin-top:6px}
+.rank{font-size:clamp(17px,4.6vw,21px);letter-spacing:4px;line-height:1.35;color:var(--gold);margin-top:6px}
+.rank span{white-space:pre}
+@media (max-width:560px){.rank span{display:block}.rank .dot{display:none}}
 .creed{font-size:20px;line-height:1.45;font-weight:500;color:var(--mute);max-width:420px}
 .blade{width:72px;height:3px;background:linear-gradient(90deg,transparent,var(--gold-hi),transparent);margin-top:8px}
 
@@ -107,8 +109,8 @@ footer a{font-size:18px;font-weight:600;letter-spacing:1px;color:var(--mute);tex
 <div class="hero-img"><img src="emblema.jpg" width="1200" height="675" alt="Emblema de Gym Cíclico: luna creciente roja con corona dorada y laureles"></div>
 <div class="hero-copy">
 <h1 class="t"><span>Brayan</span> <span class="gold-text">Pedraza</span></h1>
-<p class="t rank">ENTRENADOR · GYM CÍCLICO</p>
-<p class="creed">Entreno a mujeres según su ciclo para que dejen de volver a la casilla uno.</p>
+<p class="t rank"><span>ENTRENADOR PERSONAL</span><span class="dot"> · </span><span>GYM CÍCLICO</span></p>
+<p class="creed">Ayudo a mujeres que empiezan a entrenar y lo dejan, a sostener el entrenamiento y verse con la seguridad de una reina, sin rutinas genéricas: entrenando según su ciclo menstrual.</p>
 <div class="blade"></div>
 </div>
 </header>
