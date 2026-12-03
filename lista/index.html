@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de espera · Revisión 1:1 · Brayan Pedraza</title>
+<meta name="description" content="Revisión 1:1 de ejercicios con seguridad de reina: tu plan según tu ciclo y ejercicios a tu nivel. Únete a la lista de espera.">
+<!-- Página sin enlazar desde la landing. Para que Google la muestre, quita la línea de robots. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F0908">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F0908; --deep:#140C0B;
+  --gold:#B8963E; --gold-hi:#E8CC7F; --gold-lo:#8C6E28;
+  --ink:#F6EEE6; --mute:#D2C4B8; --line:#4E3B27;
+  --title:'Anton SC','Anton','Impact','Arial Narrow',sans-serif;
+  --body:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+[hidden]{display:none !important}
+h1,p{margin:0}
+button:disabled{opacity:.6;cursor:wait}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.t{font-family:var(--title);font-weight:400}
+.gold-text{background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 55%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:var(--gold);-webkit-text-fill-color:transparent}
+
+main{width:100%;max-width:620px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:26px}
+.firma{display:flex;align-items:center;justify-content:center;gap:18px}
+.firma img{flex:none;display:block;width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--gold-lo)}
+.nombre{font-size:30px;line-height:1;letter-spacing:.5px}
+.rank{font-size:14px;letter-spacing:2px;line-height:1.35;color:var(--gold);margin-top:6px}
+
+.door{position:relative;display:flex;flex-direction:column;gap:18px;padding:30px 24px 28px;border-radius:6px;overflow:hidden;background:linear-gradient(180deg,#201412 0%,var(--deep) 100%);border:1px solid var(--line)}
+.door::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold-lo),transparent)}
+.tag{font-size:16px;letter-spacing:3px;color:var(--gold)}
+.title-block{display:flex;flex-direction:column;gap:8px}
+.door h1{font-size:clamp(46px,13vw,66px);line-height:.92;letter-spacing:.5px}
+.realm{font-size:clamp(30px,8.4vw,40px);line-height:1;letter-spacing:5px}
+.lead{font-size:22px;font-weight:600;line-height:1.3}
+.text{font-size:18px;line-height:1.5;color:var(--mute)}
+
+form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:16px;font-weight:600;color:var(--mute)}
+input{font-family:var(--body);font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:13px 14px;min-height:52px;width:100%}
+input:focus{border-color:var(--gold)}
+.error{font-size:16px;color:#F4ABA3}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-weight:400;font-size:clamp(17px,5vw,23px);letter-spacing:1px;line-height:1;color:#170E0C;background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 60%,#A4832F 100%);border:none;padding:19px 12px 17px;border-radius:4px;min-height:60px;cursor:pointer;box-shadow:0 12px 30px -12px rgba(232,204,127,.55);transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.sent{display:flex;flex-direction:column;gap:8px;padding:20px 18px;border-radius:4px;background:var(--bg);border:1.5px solid var(--gold)}
+.sent .t{font-size:26px;line-height:1.05;letter-spacing:.5px;color:var(--gold-hi)}
+.spam{font-size:18px;font-weight:600;line-height:1.4;border-left:3px solid var(--gold);padding-left:12px;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="firma">
+<img src="../brayan.jpg" width="400" height="400" alt="Brayan Pedraza, entrenador personal">
+<div>
+<p class="t nombre">Brayan Pedraza</p>
+<p class="t rank">ENTRENADOR PERSONAL<br>GYM CÍCLICO</p>
+</div>
+</header>
+
+<section class="door" aria-label="Lista de espera: Revisión 1:1 de ejercicios con seguridad de reina">
+<span class="t tag">LISTA DE ESPERA</span>
+<div class="title-block">
+<h1 class="t">Revisión 1:1 de ejercicios</h1>
+<p class="t realm gold-text">con seguridad de reina</p>
+</div>
+<p class="lead">Tu plan según tu ciclo y ejercicios a tu nivel. Abro solo 8 cupos el 18 de diciembre.</p>
+<p class="text">Las de la lista se enteran primero, antes de que lo anuncie en redes. Entrar no te compromete a nada.</p>
+<form id="lista-form" novalidate>
+<div class="field">
+<label for="lista-nombre">Tu nombre</label>
+<input id="lista-nombre" type="text" autocomplete="given-name" name="FIRSTNAME" maxlength="200" required>
+</div>
+<div class="field">
+<label for="lista-correo">Tu mejor correo</label>
+<input id="lista-correo" type="email" autocomplete="email" name="EMAIL" required>
+</div>
+<input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+<input type="hidden" name="locale" value="en">
+<p role="alert" id="lista-error" class="error" hidden></p>
+<button type="submit" class="btn">Unirte a la lista de espera</button>
+</form>
+<div id="lista-listo" role="status" class="sent" hidden>
+<p class="t">¡Listo, reina! Ya estás en la lista.</p>
+<p class="text">Revisa tu correo en unos minutos, te escribí algo.</p>
+<p class="spam">Si no lo ves, búscalo en spam o promociones.</p>
+</div>
+</section>
+
+</main>
+<script>
+// Mismo formulario de Brevo que la tarjeta de la landing: si cambia allá, cámbialo aquí.
+const BREVO_URL = 'https://8bd4487a.sibforms.com/serve/MUIFAGzNnMw7viu1PRJ9WqdtbvDit3C5H3AR4Qi8z_IW3Qw7c50PqOLrgNDMVABrCgRsQ73_xmPnpzgRDZEkXr2yjGY-Csr1HbeqgVBVNuK3do44MtdTxLPzlXC21L5m5RIWn245Bz_D5syjUQqxl7PiWlL6gjJcLh-lwxadnUljGAotbSAYiNvg55O2Eq2KyLXmV9qzb8jxF96ONg==';
+const $ = (id) => document.getElementById(id);
+const lista = $('lista-form');
+
+function errorLista(msg) {
+  $('lista-error').textContent = msg;
+  $('lista-error').hidden = !msg;
+}
+
+lista.addEventListener('input', () => errorLista(''));
+
+lista.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nombre = $('lista-nombre').value.trim();
+  const correo = $('lista-correo').value.trim().toLowerCase();
+  if (!nombre) return errorLista('Escribe tu nombre.');
+  // Brevo responde "éxito" aunque el correo esté mal escrito: se valida aquí.
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(correo)) return errorLista('Algo no cuadra. Revisa que tu correo esté bien escrito e inténtalo de nuevo.');
+
+  const btn = lista.querySelector('button[type="submit"]');
+  const datos = new FormData(lista);
+  datos.set('FIRSTNAME', nombre);
+  datos.set('EMAIL', correo);
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(BREVO_URL + '?isAjax=1', { method: 'POST', body: datos });
+    const res = await r.json();
+    if (!r.ok || !res.success) throw new Error('Brevo rechazó el registro');
+    lista.hidden = true;
+    $('lista-listo').hidden = false;
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Unirte a la lista de espera';
+    errorLista('Ups, no pudimos guardar tu registro. Inténtalo otra vez en un momento.');
+  }
+});
+</script>
+</body>
+</html>
