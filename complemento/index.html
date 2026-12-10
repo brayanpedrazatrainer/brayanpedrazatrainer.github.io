@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complemento entre semana · Brayan Pedraza</title>
+<meta name="description" content="Fuerza y movilidad para los días que no entrenas conmigo, con el método Gym Cíclico: dos días, guiado con video.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0D0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0D0C; --panel:#181614; --deep:#121110; --line:#3A332A;
+  --gold:#B8963E; --gold-hi:#E8CC7F; --gold-lo:#8C6E28;
+  --rest:#6FA3A8; --ink:#F4EFE8; --mute:#C9BFB3; --dim:#8E857A;
+  --title:'Anton SC','Anton','Impact','Arial Narrow',sans-serif;
+  --body:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+[hidden]{display:none !important}
+h1,h2,h3,p,ol,ul{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.t{font-family:var(--title);font-weight:400;letter-spacing:.5px}
+
+/* ---------- Inicio ---------- */
+.wrap{width:100%;max-width:640px;margin:0 auto;padding:36px 16px 56px;display:flex;flex-direction:column;gap:26px}
+.marca{font-size:15px;letter-spacing:4px;color:var(--gold)}
+.hero h1{font-size:clamp(48px,15vw,92px);line-height:.9;margin-top:10px}
+.hero h1 span{display:block;color:var(--gold-hi)}
+.hero p{margin-top:16px;font-size:20px;line-height:1.45;color:var(--mute);max-width:520px}
+
+/* semana del método */
+.metodo{display:flex;flex-direction:column;gap:14px;padding:22px 18px;border-radius:6px;border:1.5px solid var(--gold);background:radial-gradient(120% 80% at 50% 0%,#2A2116 0%,var(--deep) 70%)}
+.metodo-tag{font-size:15px;letter-spacing:3px;color:var(--gold)}
+.metodo h2{font-size:clamp(50px,15vw,76px);line-height:.9;color:var(--gold-hi)}
+.metodo h2 small{display:block;font-size:.42em;letter-spacing:3px;color:var(--ink);margin-top:6px}
+.metodo p{font-size:18px;line-height:1.4;color:var(--mute)}
+.metodo p b{color:var(--ink);font-weight:600}
+.tira{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tira span{font-family:var(--title);font-size:14px;letter-spacing:1px;text-align:center;padding:7px 2px 6px;border-radius:3px;border:1px solid var(--line);color:var(--dim)}
+.tira span.hoy{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.lema{font-size:16px;font-style:italic;color:var(--dim)}
+
+.semana{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--line);border-radius:6px;background:var(--deep)}
+.semana-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.semana h2{font-size:22px;letter-spacing:2px}
+.semana small{font-size:15px;color:var(--dim)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{display:flex;align-items:center;gap:10px;padding:12px;border-radius:4px;border:1px dashed var(--line);font-size:17px;color:var(--mute)}
+.chip i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+.chip.ok{border-style:solid;border-color:var(--gold-lo);color:var(--ink)}
+.chip.ok i{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+
+.dia{display:flex;flex-direction:column;gap:16px;padding:24px 20px;margin-bottom:22px;border-radius:6px;background:linear-gradient(180deg,#1D1A17 0%,var(--panel) 100%);border:1px solid var(--line);position:relative;overflow:hidden}
+.dia::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi),var(--gold-lo))}
+.dia-tag{font-size:15px;letter-spacing:3px;color:var(--gold)}
+.dia h3{font-size:clamp(44px,12vw,60px);line-height:.92}
+.dia-lead{font-size:18px;color:var(--mute)}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{font-size:15px;letter-spacing:1px;padding:5px 10px 4px;border:1px solid var(--line);border-radius:3px;color:var(--mute)}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--gold-lo);border-radius:4px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:transparent;padding:9px 18px 8px;font-size:17px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--bg)}
+.bloque{font-family:var(--title);font-size:15px;letter-spacing:2px;color:var(--gold);padding-top:6px}
+.lista{list-style:none;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.lista li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:17px}
+.lista li em{font-style:normal;color:var(--dim);white-space:nowrap;text-align:right}
+.lista li small{display:block;font-size:14px;color:var(--dim);letter-spacing:1px}
+.nota-dia{font-size:15px;color:var(--dim)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:4px;background:var(--gold);color:var(--bg);font-family:var(--title);font-size:24px;letter-spacing:2px}
+.btn:hover{background:var(--gold-hi)}
+
+.como{display:flex;flex-direction:column;gap:14px}
+.como h2{font-size:26px;letter-spacing:2px}
+.paso{display:flex;gap:14px;align-items:flex-start}
+.paso span{flex:0 0 32px;height:32px;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:18px;border:1px solid var(--gold);border-radius:3px;color:var(--gold-hi)}
+.paso p{font-size:18px;line-height:1.4;padding-top:3px;color:var(--mute)}
+.paso b{color:var(--ink);font-weight:600}
+.pie{font-size:15px;color:var(--dim);text-align:center}
+
+/* ---------- Guía ---------- */
+.guia{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.g-top{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.g-x{flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:4px;background:transparent;font-size:20px;line-height:1}
+.g-tit{flex:1;min-width:0;font-size:16px;letter-spacing:2px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-son{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:transparent;font-size:15px;color:var(--mute)}
+.barra{height:4px;background:var(--line)}
+.barra i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+
+.g-cuerpo{flex:1;width:100%;max-width:980px;margin:0 auto;padding:16px;display:grid;gap:18px;align-content:start}
+@media (min-width:820px){.g-cuerpo{grid-template-columns:minmax(0,360px) 1fr;align-items:center;padding-top:32px}}
+.marco{position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:9/16;max-height:38vh;border-radius:6px;overflow:hidden;background:#000;border:1px solid var(--line)}
+@media (min-width:820px){.marco{max-height:72vh}}
+.marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.marco .sig{position:absolute;left:0;right:0;top:0;padding:8px 10px;font-size:14px;letter-spacing:2px;background:rgba(14,13,12,.82);color:var(--rest);text-align:center;z-index:1}
+
+.info{display:flex;flex-direction:column;gap:10px;text-align:center}
+@media (min-width:820px){.info{text-align:left}}
+.fase{font-family:var(--title);font-size:20px;letter-spacing:4px;color:var(--gold)}
+.fase.rest{color:var(--rest)}
+.ejer{font-family:var(--title);font-size:clamp(30px,8vw,48px);line-height:1}
+.vuelta{font-size:16px;letter-spacing:2px;color:var(--dim)}
+.reloj{font-family:var(--title);font-size:clamp(72px,20vw,140px);line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.reloj.reps{font-size:clamp(46px,13vw,80px);line-height:1.05;color:var(--gold-hi)}
+.lado{align-self:center;font-size:17px;font-weight:600;padding:6px 14px 5px;border-radius:3px;border:1px solid var(--gold-lo);color:var(--gold-hi)}
+@media (min-width:820px){.lado{align-self:flex-start}}
+.lado.cambio{background:var(--gold);color:var(--bg)}
+.tip{font-size:18px;line-height:1.4;color:var(--mute);max-width:480px;margin:0 auto}
+.tip b{color:var(--ink);font-weight:600}
+@media (min-width:820px){.tip{margin:0}}
+.vnota{font-size:15px;color:var(--gold-hi);max-width:480px;margin:0 auto}
+@media (min-width:820px){.vnota{margin:0}}
+.mandos{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px}
+@media (min-width:820px){.mandos{justify-content:flex-start}}
+.mandos button{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center}
+.mandos button svg{width:26px;height:26px;fill:var(--ink)}
+.mandos .play{width:76px;height:76px;background:var(--gold);border-color:var(--gold)}
+.mandos .play svg{fill:var(--bg);width:30px;height:30px}
+.mandos .hecho{width:auto;height:64px;border-radius:32px;padding:0 22px;white-space:nowrap;background:var(--gold);border-color:var(--gold);color:var(--bg);font-family:var(--title);font-size:22px;letter-spacing:2px}
+.prox{font-size:16px;color:var(--dim)}
+.prox b{color:var(--mute);font-weight:600}
+
+/* ---------- Final ---------- */
+.fin{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 16px;text-align:center}
+.fin .sello{width:96px;height:96px;border-radius:50%;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--gold-hi)}
+.fin h2{font-size:clamp(46px,13vw,72px);line-height:.92}
+.fin p{font-size:20px;color:var(--mute);max-width:420px}
+.fin .btn{max-width:420px}
+.sentir{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.sentir h3{font-family:var(--title);font-size:20px;letter-spacing:2px;color:var(--gold);text-align:center}
+.sentir-ej{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sentir-ej p{font-size:17px;color:var(--ink)}
+.opc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opc button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:8px 4px 7px;font-size:16px;font-weight:600;color:var(--mute)}
+.opc button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+</style>
+</head>
+<body>
+
+<!-- =============== INICIO =============== -->
+<main id="inicio" class="wrap">
+  <header class="hero">
+    <p class="marca t">BRAYAN PEDRAZA · COMPLEMENTO</p>
+    <h1 class="t">Entre semana <span>también se entrena</span></h1>
+    <p>Para los días que no entrenas conmigo: un día de fuerza y uno de movilidad, con el método Gym Cíclico y video en cada ejercicio.</p>
+  </header>
+
+  <section class="metodo" id="metodo" aria-label="Semana del método"></section>
+
+  <section class="semana" aria-label="Tu semana">
+    <div class="semana-top">
+      <h2 class="t">ESTA SEMANA</h2>
+      <small id="semanaTxt"></small>
+    </div>
+    <div class="chips">
+      <div class="chip" id="chip-fuerza"><i>1</i>Fuerza</div>
+      <div class="chip" id="chip-movilidad"><i>2</i>Movilidad</div>
+    </div>
+  </section>
+
+  <div id="dias"></div>
+
+  <section class="como">
+    <h2 class="t">CÓMO FUNCIONA</h2>
+    <div class="paso"><span>1</span><p><b>Elige dos días que no entrenes conmigo.</b> Uno para fuerza y otro para movilidad.</p></div>
+    <div class="paso"><span>2</span><p><b>Dale a empezar.</b> La página te lleva bloque por bloque. En la fuerza haces tus repeticiones y tocas <b>Serie hecha</b>; el descanso corre solo.</p></div>
+    <div class="paso"><span>3</span><p><b>Al terminar, cuéntame cómo te quedó cada ejercicio.</b> La próxima vez la página te dice si subes o mantienes el peso.</p></div>
+    <div class="paso"><span>4</span><p><b>Si algo duele, sáltalo</b> con el botón de siguiente y me cuentas en el próximo entreno. Esfuerzo sí; dolor no.</p></div>
+  </section>
+
+  <p class="pie">Deja la pantalla encendida y el celular donde lo veas.</p>
+</main>
+
+<!-- =============== GUÍA =============== -->
+<section id="guia" class="guia" hidden>
+  <div class="g-top">
+    <button class="g-x" id="salir" aria-label="Salir">✕</button>
+    <p class="g-tit t" id="gTit"></p>
+    <button class="g-son" id="sonido" aria-pressed="true">🔊 Sonido</button>
+  </div>
+  <div class="barra"><i id="barra"></i></div>
+  <div class="g-cuerpo">
+    <div class="marco" id="marco">
+      <p class="sig" id="sigEtq" hidden>A CONTINUACIÓN</p>
+      <iframe id="video" title="Cómo se hace" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="info">
+      <p class="fase" id="fase"></p>
+      <h2 class="ejer" id="ejer"></h2>
+      <p class="vuelta" id="vuelta"></p>
+      <p class="reloj" id="reloj" aria-live="off">0:00</p>
+      <p class="lado" id="lado" hidden></p>
+      <div class="mandos">
+        <button id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button id="play" class="play" aria-label="Pausar"><svg viewBox="0 0 24 24" id="playIco"></svg></button>
+        <button id="hecho" class="hecho" hidden>SERIE HECHA ✓</button>
+        <button id="sig" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+      <p class="tip" id="tip"></p>
+      <p class="vnota" id="vnota" hidden></p>
+      <p class="prox" id="prox"></p>
+    </div>
+  </div>
+</section>
+
+<!-- =============== FINAL =============== -->
+<section id="fin" class="fin" hidden>
+  <div class="sello">✓</div>
+  <h2 class="t" id="finTit">Fuerza hecha</h2>
+  <p id="finTxt"></p>
+  <div class="sentir" id="sentir" hidden></div>
+  <button class="btn" id="volver">VOLVER</button>
+</section>
+
+<script>
+/* =====================================================================
+   MÉTODO GYM CÍCLICO PARA ELLOS
+   Ritmo de 4 semanas que se repite solo desde INICIO (un lunes).
+   Semanas, intención, ejecución, esfuerzo, patrones, blindaje y
+   ejercicios salen de El Reino (ruta de 4 semanas):
+     Forjar = arranque · Conquistar = cima · Sostener = bajón · Blindar = ni me hables
+   Casa = escenario A (solo cuerpo) · Gimnasio = escenario B (mancuernas),
+   porque los de máquina y barra todavía no tienen video.
+   v = código del video de YouTube · lado = se hace por cada lado
+   ===================================================================== */
+const INICIO = '2026-12-14';
+
+const VIDEO_CASA_MANCUERNA = 'En el video va con mancuernas. En casa usa una maleta, una mochila cargada o botellas.';
+
+const SEMANAS = [
+  {
+    lacre: 'FORJAR', entreno: 'Construir',
+    intencion: 'Generar tensión real y construir músculo',
+    ejecucion: 'Bajas en 3, aguantas 1, subes en 2 · rango completo',
+    esfuerzo: 'Terminas la serie y sientes que podrías hacer 2 o 3 repeticiones más.',
+    series: 3, reps: '10',
+    blindaje: [
+      { n: 'Desplante con rodilla sobre la punta', v: 'fCyo94-Y2Vs', t: 40, lados: true },
+      { n: 'Sentadilla a una pierna asistida', v: 'Su8QycF5aqA', t: 30, lados: true }
+    ],
+    cardio: [
+      { n: 'Cruce de pierna con brazo de pie', v: 'EqElVNNx71M' },
+      { n: 'Skipping brazos al frente', v: 'jpeL_x6TD_8' },
+      { n: 'Desplante y pierna arriba', v: 'VjFPr6DJ4ss' }
+    ],
+    trabajo: [
+      { patron: 'Bisagra',
+        A: { n: 'Empuje de cadera a una pierna', v: 'ABeSp-Pc5q4', lado: true },
+        B: { n: 'Peso muerto rumano con mancuernas', v: 'hIn_odA7Nck' } },
+      { patron: 'Empujar',
+        A: { n: 'Flexión de pecho', v: 'tSnVup1OzGg', nota: 'Hazla completa, con las piernas estiradas. En el video va sobre rodillas: úsala así solo si no completas las repeticiones.' },
+        B: { n: 'Press con mancuerna en banco', v: 'WkyZgj4y89U' } },
+      { patron: 'Jalar',
+        A: { n: 'Remo solo cuerpo', v: 'tlqlLuuDI2g' },
+        B: { n: 'Remo a un brazo con mancuerna', v: 'QlPEiZLttho', lado: true } },
+      { patron: 'Sentadilla',
+        A: { n: 'Sentadilla búlgara', v: 'rjnsNi-2Hx8', lado: true, nota: VIDEO_CASA_MANCUERNA },
+        B: { n: 'Goblet squat pesado', v: 'jgYFnGPlQO0' } }
+    ]
+  },
+  {
+    lacre: 'CONQUISTAR', entreno: 'Expresar',
+    intencion: 'Expresar potencia: tu semana más fuerte',
+    ejecucion: 'Bajada controlada · subida explosiva',
+    esfuerzo: 'Terminas la serie y sientes que podrías hacer 1 o 2 repeticiones más.',
+    series: 3, reps: '8',
+    blindaje: [
+      { n: 'Tobillo en media rodilla', v: 'NFtolzVDlDw', t: 40, lados: true },
+      { n: 'Desplante con rodilla sobre la punta', v: 'fCyo94-Y2Vs', t: 40, lados: true }
+    ],
+    cardio: [
+      { n: 'Escaladora dinámica', v: 'eSj7AGHjMz0' },
+      { n: 'Tijera', v: 'PM5bA3jDjy8' },
+      { n: 'Marcha lateral', v: '0clCgOKbHSM' }
+    ],
+    trabajo: [
+      { patron: 'Sentadilla',
+        A: { n: 'Sentadilla con levantamiento de talón', v: 'uIPtf8a1wdc' },
+        B: { n: 'Goblet squat explosivo', v: 'jgYFnGPlQO0' } },
+      { patron: 'Empujar',
+        A: { n: 'Flexión de pecho', v: 'tSnVup1OzGg', nota: 'Hazla completa, con las piernas estiradas. En el video va sobre rodillas: úsala así solo si no completas las repeticiones.' },
+        B: { n: 'Push press con mancuerna', v: 'lObuIy3ZDCg' } },
+      { patron: 'Bisagra',
+        A: { n: 'Empuje de cadera explosivo con maleta', v: 'ZCHI_v5wNUQ' },
+        B: { n: 'Peso muerto rumano potente', v: 'hIn_odA7Nck' } },
+      { patron: 'Cargada',
+        A: { n: 'Desplantes caminata con maleta', v: 'Tl9MohMDIss', reps: '8 por pierna' },
+        B: { n: 'Farmer carry pesado rápido', v: 'lKjr4nvABiM', reps: '30 segundos' } }
+    ]
+  },
+  {
+    lacre: 'SOSTENER', entreno: 'Integrar',
+    intencion: 'Integrar el patrón con coordinación',
+    ejecucion: 'A una pierna o un lado a la vez · bajando despacio',
+    esfuerzo: 'Terminas la serie y sientes que podrías hacer 3 o 4 repeticiones más.',
+    series: 3, reps: '10',
+    blindaje: [
+      { n: 'Equilibrio en un pie junto a la pared', v: 'v3vGqCf8X6M', t: 30, lados: true },
+      { n: 'Equilibrio en una pierna con pierna al frente', v: '2tb1YwY6xw8', t: 40, lados: true }
+    ],
+    cardio: [
+      { n: 'Polichilenas', v: 'jjhNqK5eTOI' },
+      { n: 'Skipping', v: 'GDL6UsMJtWM' },
+      { n: 'Desplazamientos laterales en jumping jacks', v: '1aK4icjrisw' }
+    ],
+    trabajo: [
+      { patron: 'Bisagra',
+        A: { n: 'Peso muerto a una pierna', v: '6i-a9X8uwjw', lado: true, nota: 'En el video va con las manos detrás de la cabeza. También puedes hacerlo con los brazos abajo o con una mochila cargada en la mano contraria.' },
+        B: { n: 'Hip thrust a una pierna', v: 'ABeSp-Pc5q4', lado: true } },
+      { patron: 'Jalar',
+        A: { n: 'Remo solo cuerpo', v: 'tlqlLuuDI2g', como: 'Bajando despacio' },
+        B: { n: 'Remo a un brazo con apoyo', v: 'QlPEiZLttho', lado: true } },
+      { patron: 'Rotación',
+        A: { n: 'Plancha lateral con rotación', v: 'w8_PMlazKhc', lado: true },
+        B: { n: 'Plancha lateral con rotación', v: 'w8_PMlazKhc', lado: true } },
+      { patron: 'Marcha',
+        A: { n: 'Step up lento a una pierna', v: 'I_upAwWJw3g', lado: true },
+        B: { n: 'Step up con mancuernas controlado', v: 'I_upAwWJw3g', lado: true } }
+    ]
+  },
+  {
+    lacre: 'BLINDAR', entreno: 'Mantener',
+    intencion: 'Mantener sin destruir',
+    ejecucion: 'Rango cómodo · lejos del fallo',
+    esfuerzo: 'Terminas la serie y sientes que podrías hacer 4 o 5 repeticiones más.',
+    series: 2, reps: '15',
+    blindaje: [
+      { n: '90/90 con inclinación al frente', v: 'B6HmWp7O_Ac', t: 45, lados: true },
+      { n: 'Cambio 90/90 con brazos cruzados', v: 'lrS1Nchm91M', t: 60 }
+    ],
+    cardio: [
+      { n: 'Polichilenas', v: 'jjhNqK5eTOI' },
+      { n: 'Skipping', v: 'GDL6UsMJtWM' }
+    ],
+    trabajo: [
+      { patron: 'Sentadilla',
+        A: { n: 'Sentadilla con pausa', v: 'mwGAWUqhNBA' },
+        B: { n: 'Goblet squat ligero', v: 'jgYFnGPlQO0' } },
+      { patron: 'Jalar',
+        A: { n: 'Remo solo cuerpo', v: 'tlqlLuuDI2g' },
+        B: { n: 'Remo inclinado a una mano', v: 'QlPEiZLttho', lado: true } },
+      { patron: 'Rotación',
+        A: { n: 'Desplante con rotación de tronco', v: 'ByWXnJy9l3s', lado: true },
+        B: { n: 'Pallof con manos', v: 'Gon_UpBO-ZU', lado: true } }
+    ]
+  }
+];
+
+const ZONAS = { Sentadilla: 'Piernas', Empujar: 'Pecho y brazos', Jalar: 'Espalda', Bisagra: 'Glúteos y femorales',
+                Rotación: 'Abdomen', Marcha: 'Piernas y equilibrio', Cargada: 'Postura y agarre' };
+
+/* Bloques cortos del día de fuerza */
+const MOVILIDAD = { n: 'Movilidad articular', v: 'UXtyk2rb8Vs', t: 180, tip: 'Sigue el video completo para soltar las articulaciones.' };
+const ACTIVACION = { lista: [
+    { n: 'Skipping', v: 'GDL6UsMJtWM' },
+    { n: 'Polichilenas', v: 'jjhNqK5eTOI' },
+    { n: 'Marcha lateral', v: '0clCgOKbHSM' }
+  ], seg: 10, pausa: 15, tip: 'Solo despertar el cuerpo: rápido y sin fatigarte.' };
+const CARDIO = { seg: 30, pausa: 15, tip: 'Ritmo alto pero sostenible los 30 segundos.' };
+const CAMBIO = 15;        // segundos para pasar al siguiente ejercicio del circuito
+const ENTRE_VUELTAS = 30; // segundos entre vueltas del circuito
+const SERIE_APROX = 45;   // para calcular la duración aproximada
+
+/* Día de movilidad: igual en casa y en gimnasio */
+const MOVILIDAD_DIA = [
+  { n: 'Tobillo en media rodilla', v: 'NFtolzVDlDw', t: 30, lados: true, tip: 'Lleva la rodilla hacia adelante sin despegar el talón.' },
+  { n: '90/90 de cadera', v: 'uCszPKmZr8Q', t: 30, lados: true, tip: 'Pecho alto. Respira lento y deja que la cadera ceda.' },
+  { n: 'Cambio 90/90 sin manos', v: 'f5JYgOawcaM', t: 45, tip: 'Gira las rodillas de un lado al otro, controlado y sin apoyar las manos.' },
+  { n: 'Figura 4 acostado', v: 'EAtHqyhe44A', t: 30, lados: true, tip: 'Tobillo sobre la rodilla contraria. Jala suave hasta sentir el glúteo.' },
+  { n: 'Bisagra con pie adelante', v: 'EOfF_x1i68Y', t: 30, lados: true, tip: 'Cadera atrás y espalda larga. Siente la parte de atrás de la pierna.' },
+  { n: 'Desplante con rotación de tronco', v: 'ByWXnJy9l3s', t: 30, lados: true, tip: 'Baja al desplante y gira el pecho hacia la pierna de adelante.' },
+  { n: 'Brazos arriba y en W de pie', v: 'VM6iWR82RXw', t: 45, tip: 'Costillas abajo. Junta los omóplatos al bajar los codos en W.' }
+];
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+
+function semanaISO(f = new Date()) {
+  const d = new Date(Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()));
+  const dia = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dia);
+  const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return d.getUTCFullYear() + '-' + Math.ceil(((d - ini) / 864e5 + 1) / 7);
+}
+const claveSemana = () => 'complemento-' + semanaISO();
+
+/* Semana del método: 0 a 3, cuenta sola desde INICIO y se repite */
+function semanaMetodo(hoy = new Date()) {
+  const [a, m, d] = INICIO.split('-').map(Number);
+  const dias = Math.floor((Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) - Date.UTC(a, m - 1, d)) / 864e5);
+  if (dias < 0) return { i: 0, antes: true };
+  return { i: Math.floor(dias / 7) % 4, antes: false };
+}
+
+const repsDe = (S, e) => e.reps || (S.reps + ' repeticiones' + (e.lado ? ' por lado' : ''));
+const durT = e => e.lados ? e.t * 2 : e.t;
+
+/* ---------- Pasos de cada día ---------- */
+function pasosFuerza(S, esc) {
+  const p = [];
+  const ej = S.trabajo.map(x => Object.assign({ patron: x.patron }, x[esc]));
+  p.push({ k: 'prep', d: 5, e: MOVILIDAD, b: 'Movilidad' });
+  p.push({ k: 'tiempo', d: MOVILIDAD.t, e: MOVILIDAD, b: 'Movilidad' });
+  S.blindaje.forEach((e, i) => {
+    p.push({ k: 'descanso', d: 10, e, b: 'Blindaje' });
+    p.push({ k: 'tiempo', d: durT(e), e: Object.assign({ tip: 'Controlado y sin dolor: aquí cuidas la articulación.' }, e), b: 'Blindaje' });
+  });
+  ACTIVACION.lista.forEach(e => {
+    p.push({ k: 'descanso', d: ACTIVACION.pausa, e, b: 'Activación' });
+    p.push({ k: 'tiempo', d: ACTIVACION.seg, e: Object.assign({ tip: ACTIVACION.tip }, e), b: 'Activación' });
+  });
+  for (let r = 0; r < S.series; r++) {
+    ej.forEach((e, i) => {
+      const primero = r === 0 && i === 0;
+      p.push({ k: 'descanso', d: primero ? 15 : (i === 0 ? ENTRE_VUELTAS : CAMBIO), e, b: 'Trabajo principal', r });
+      p.push({ k: 'serie', d: SERIE_APROX, e, b: 'Trabajo principal', r, n: S.series });
+    });
+  }
+  S.cardio.forEach(e => {
+    p.push({ k: 'descanso', d: CARDIO.pausa, e, b: 'Cardio' });
+    p.push({ k: 'tiempo', d: CARDIO.seg, e: Object.assign({ tip: CARDIO.tip }, e), b: 'Cardio' });
+  });
+  return { pasos: p, ejercicios: ej };
+}
+
+function pasosMovilidad() {
+  const p = [];
+  p.push({ k: 'prep', d: 5, e: MOVILIDAD, b: 'Movilidad' });
+  p.push({ k: 'tiempo', d: MOVILIDAD.t, e: MOVILIDAD, b: 'Movilidad' });
+  for (let r = 0; r < 2; r++) {
+    MOVILIDAD_DIA.forEach(e => {
+      p.push({ k: 'descanso', d: r === 0 && e === MOVILIDAD_DIA[0] ? 15 : 10, e, b: 'Movilidad y blindaje', r });
+      p.push({ k: 'tiempo', d: durT(e), e, b: 'Movilidad y blindaje', r, n: 2 });
+    });
+  }
+  return { pasos: p, ejercicios: [] };
+}
+const minutos = p => Math.round(p.reduce((a, x) => a + x.d, 0) / 60);
+
+/* =====================================================================
+   Inicio
+   ===================================================================== */
+let eleccion = leer('complemento-escenario', 'A') === 'B' ? 'B' : 'A';
+
+function pintarMetodo() {
+  const { i, antes } = semanaMetodo(), S = SEMANAS[i];
+  $('metodo').innerHTML = `
+    <p class="metodo-tag t">${antes ? 'ARRANCA EL LUNES 14 DE DICIEMBRE · ' : ''}SEMANA ${i + 1} DE 4</p>
+    <h2 class="t">${S.lacre}<small>INTENCIÓN: ${S.entreno.toUpperCase()}</small></h2>
+    <p><b>${S.intencion}.</b> ${S.ejecucion.charAt(0).toUpperCase() + S.ejecucion.slice(1)}.</p>
+    <p><b>Tu peso:</b> ${S.esfuerzo}</p>
+    ${S.ojo ? `<p><b>Ojo:</b> ${S.ojo}</p>` : ''}
+    <div class="tira">${SEMANAS.map((x, n) => `<span class="${n === i ? 'hoy' : ''}">${x.lacre}</span>`).join('')}</div>
+    <p class="lema">La semana no cambia el patrón. Cambia la intención.</p>`;
+}
+
+function pintarSemana() {
+  const hecho = leer(claveSemana(), {});
+  ['fuerza', 'movilidad'].forEach((k, n) => {
+    const c = $('chip-' + k);
+    c.classList.toggle('ok', !!hecho[k]);
+    c.querySelector('i').textContent = hecho[k] ? '✓' : n + 1;
+  });
+  const n = (hecho.fuerza ? 1 : 0) + (hecho.movilidad ? 1 : 0);
+  $('semanaTxt').textContent = n === 2 ? 'Semana completa' : n + ' de 2';
+}
+
+function pintarDias() {
+  const S = SEMANAS[semanaMetodo().i];
+  const F = pasosFuerza(S, eleccion);
+  const fuerza = `<article class="dia">
+      <p class="dia-tag t">DÍA 1 · ${S.lacre}</p>
+      <h3 class="t">Fuerza</h3>
+      <p class="dia-lead">Los patrones de esta semana en circuito: haces una serie de cada uno y vuelves a empezar.</p>
+      <div class="meta"><span>≈ ${minutos(F.pasos)} MIN</span><span>${S.series} VUELTAS</span><span>${S.trabajo.length} PATRONES</span></div>
+      <div class="seg" role="group" aria-label="Dónde entrenas">
+        <button data-esc="A" aria-pressed="${eleccion === 'A'}">Casa</button>
+        <button data-esc="B" aria-pressed="${eleccion === 'B'}">Gimnasio</button>
+      </div>
+      <p class="nota-dia">${eleccion === 'A' ? 'Solo cuerpo: una silla firme, una mochila o maleta y un tapete.' : 'Con mancuernas y un banco.'}</p>
+      <p class="bloque">1 · MOVILIDAD</p>
+      <ul class="lista"><li>${MOVILIDAD.n}<em>3 min</em></li></ul>
+      <p class="bloque">2 · BLINDAJE Y ACTIVACIÓN</p>
+      <ul class="lista">${S.blindaje.map(e => `<li>${e.n}<em>${e.lados ? e.t + ' s por lado' : e.t + ' s'}</em></li>`).join('')}
+        <li>${ACTIVACION.lista.map(e => e.n).join(', ')}<em>${ACTIVACION.seg} s c/u</em></li></ul>
+      <p class="bloque">3 · TRABAJO PRINCIPAL · ${S.series} SERIES</p>
+      <ul class="lista">${F.ejercicios.map(e => `<li><span><small>${e.patron.toUpperCase()}</small>${e.n}</span><em>${repsDe(S, e)}</em></li>`).join('')}</ul>
+      <p class="bloque">4 · CARDIO</p>
+      <ul class="lista"><li>${S.cardio.map(e => e.n).join(', ')}<em>${CARDIO.seg} s c/u</em></li></ul>
+      <button class="btn" data-empezar="fuerza">EMPEZAR ▸</button>
+    </article>`;
+  const M = pasosMovilidad();
+  const movilidad = `<article class="dia">
+      <p class="dia-tag t">DÍA 2</p>
+      <h3 class="t">Movilidad</h3>
+      <p class="dia-lead">Tobillo, cadera, espalda y hombros. Dos vueltas. Es la misma en casa o en el gimnasio: solo un tapete.</p>
+      <div class="meta"><span>≈ ${minutos(M.pasos)} MIN</span><span>2 VUELTAS</span><span>${MOVILIDAD_DIA.length} EJERCICIOS</span></div>
+      <ul class="lista"><li>${MOVILIDAD.n}<em>3 min</em></li>
+        ${MOVILIDAD_DIA.map(e => `<li>${e.n}<em>${e.lados ? e.t + ' s por lado' : e.t + ' s'}</em></li>`).join('')}</ul>
+      <button class="btn" data-empezar="movilidad">EMPEZAR ▸</button>
+    </article>`;
+  $('dias').innerHTML = fuerza + movilidad;
+}
+
+$('dias').addEventListener('click', ev => {
+  const s = ev.target.closest('[data-esc]');
+  if (s) { eleccion = s.dataset.esc; guardar('complemento-escenario', eleccion); pintarDias(); return; }
+  const b = ev.target.closest('[data-empezar]');
+  if (b) empezar(b.dataset.empezar);
+});
+
+/* =====================================================================
+   Guía
+   ===================================================================== */
+let G = null, tic = null, wake = null, audio = null;
+let sonido = leer('complemento-sonido', true);
+
+function pitido(f = 880, ms = 140, n = 1) {
+  if (!sonido) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < n; i++) {
+      const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + i * (ms / 1000 + .08);
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + ms / 1000);
+      o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + ms / 1000 + .02);
+    }
+  } catch (e) {}
+  try { navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate(n > 1 ? [120, 80, 120] : 120); } catch (e) {}
+}
+
+async function pantallaEncendida(on) {
+  try {
+    if (on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen');
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (G && document.visibilityState === 'visible') pantallaEncendida(true); });
+
+function mostrar(id) {
+  ['inicio', 'guia', 'fin'].forEach(x => $(x).hidden = x !== id);
+  window.scrollTo(0, 0);
+}
+
+function empezar(k) {
+  const S = SEMANAS[semanaMetodo().i];
+  const D = k === 'fuerza' ? pasosFuerza(S, eleccion) : pasosMovilidad();
+  G = { k, S, p: D.pasos, ej: D.ejercicios, i: 0, fin: 0, resta: 0, pausa: false, avisos: {} };
+  G.total = G.p.reduce((a, x) => a + x.d, 0);
+  $('gTit').textContent = k === 'fuerza'
+    ? 'FUERZA · ' + S.lacre + ' · ' + (eleccion === 'A' ? 'CASA' : 'GIMNASIO')
+    : 'MOVILIDAD';
+  pitido(660, 60); // desbloquea el audio en iOS con el toque
+  mostrar('guia');
+  pantallaEncendida(true);
+  irA(0);
+  clearInterval(tic); tic = setInterval(latido, 200);
+}
+
+function videoA(id) {
+  const f = $('video');
+  if (f.dataset.id === id) return;
+  f.dataset.id = id;
+  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&modestbranding=1`;
+}
+
+function irA(i) {
+  G.i = Math.max(0, Math.min(i, G.p.length - 1));
+  const x = G.p[G.i];
+  G.resta = x.d; G.fin = Date.now() + x.d * 1000; G.avisos = {};
+  pintarPaso();
+}
+
+const SENTIR_TXT = {
+  sobrada: 'La vez pasada te quedó sobrado: <b>sube un poco el peso o la dificultad.</b>',
+  justa: 'La vez pasada te quedó justo: <b>mantén el mismo peso.</b>',
+  limite: 'La vez pasada te quedó al límite: <b>mantén el mismo peso.</b>'
+};
+
+function pintarPaso() {
+  const x = G.p[G.i], S = G.S, e = x.e;
+  const espera = x.k === 'descanso' || x.k === 'prep';
+  $('fase').textContent = espera ? (x.b === 'Trabajo principal' ? 'DESCANSA · SIGUE' : 'PREPÁRATE · SIGUE') : x.b.toUpperCase();
+  $('fase').classList.toggle('rest', espera);
+  $('ejer').textContent = e.n;
+  $('sigEtq').hidden = !espera;
+
+  let vuelta = '';
+  if (x.b === 'Trabajo principal') vuelta = (e.patron ? e.patron + ' · ' : '') + 'Serie ' + (x.r + 1) + ' de ' + S.series;
+  else if (x.n) vuelta = 'Vuelta ' + (x.r + 1) + ' de ' + x.n;
+  else vuelta = 'Bloque: ' + x.b;
+  $('vuelta').textContent = vuelta;
+
+  const serie = x.k === 'serie';
+  $('reloj').classList.toggle('reps', serie);
+  $('play').hidden = serie; $('hecho').hidden = !serie;
+
+  if (serie) {
+    const ult = leer('complemento-sentir', {})[e.n];
+    $('tip').innerHTML = `<b>${e.como || S.ejecucion}.</b> ${S.esfuerzo}` + (ult ? '<br>' + SENTIR_TXT[ult] : '');
+  } else if (x.k === 'descanso' && x.b === 'Trabajo principal') {
+    $('tip').innerHTML = `Sigue: <b>${repsDe(S, e)}</b>.`;
+  } else {
+    $('tip').textContent = espera ? '' : (e.tip || '');
+  }
+  $('vnota').hidden = !(e.nota && (serie || x.k === 'descanso')); $('vnota').textContent = e.nota || '';
+
+  $('lado').hidden = !(x.k === 'tiempo' && e.lados);
+  $('lado').classList.remove('cambio');
+  $('lado').textContent = 'Lado 1 · cambias a los ' + e.t + ' s';
+
+  const n = G.p.slice(G.i + 1).find(y => y.k !== 'descanso' && y.k !== 'prep');
+  $('prox').innerHTML = espera ? '' : (n ? 'Después: <b>' + n.e.n + '</b>' : 'Último ejercicio');
+  videoA(e.v);
+  pintarReloj();
+  pintarPlay();
+}
+
+function pintarReloj() {
+  const x = G.p[G.i];
+  if (x.k === 'serie') $('reloj').textContent = repsDe(G.S, x.e);
+  else $('reloj').textContent = mmss(G.resta);
+  const hecho = G.p.slice(0, G.i).reduce((a, y) => a + y.d, 0) + (x.k === 'serie' ? 0 : x.d - G.resta);
+  $('barra').style.width = (100 * hecho / G.total) + '%';
+}
+
+function pintarPlay() {
+  $('playIco').innerHTML = G.pausa ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+  $('play').setAttribute('aria-label', G.pausa ? 'Seguir' : 'Pausar');
+}
+
+function latido() {
+  if (!G || G.pausa) return;
+  const x = G.p[G.i];
+  if (x.k === 'serie') return; // la serie espera a que él toque "Serie hecha"
+  G.resta = (G.fin - Date.now()) / 1000;
+  const s = Math.ceil(G.resta);
+  if (x.k === 'tiempo' && x.e.lados && !G.avisos.lado && G.resta <= x.e.t) {
+    G.avisos.lado = 1; pitido(990, 120, 2);
+    $('lado').textContent = '¡Cambia de lado! · Lado 2'; $('lado').classList.add('cambio');
+  }
+  if (s <= 3 && s >= 1 && !G.avisos[s]) { G.avisos[s] = 1; pitido(660, 90); }
+  if (G.resta <= 0) {
+    if (G.i >= G.p.length - 1) return terminar();
+    pitido(x.k === 'tiempo' ? 520 : 990, 320);
+    irA(G.i + 1);
+    return;
+  }
+  pintarReloj();
+}
+
+function pausar(on) {
+  G.pausa = on;
+  if (on) G.resta = Math.max(0, (G.fin - Date.now()) / 1000);
+  else G.fin = Date.now() + G.resta * 1000;
+  pintarPlay();
+}
+function siguiente() { if (G.i >= G.p.length - 1) return terminar(); irA(G.i + 1); }
+
+$('play').addEventListener('click', () => pausar(!G.pausa));
+$('hecho').addEventListener('click', () => { pitido(520, 200); siguiente(); });
+$('sig').addEventListener('click', siguiente);
+$('ant').addEventListener('click', () => {
+  const x = G.p[G.i];
+  irA(x.k !== 'serie' && x.d - G.resta > 3 ? G.i : G.i - 1);
+});
+$('salir').addEventListener('click', () => {
+  if (!confirm('¿Salir? Este día no se marcará como hecho.')) return;
+  cerrarGuia(); pintarSemana(); mostrar('inicio');
+});
+$('sonido').addEventListener('click', () => { sonido = !sonido; guardar('complemento-sonido', sonido); pintarSonido(); });
+function pintarSonido() {
+  $('sonido').textContent = sonido ? '🔊 Sonido' : '🔇 Sin sonido';
+  $('sonido').setAttribute('aria-pressed', sonido);
+}
+document.addEventListener('keydown', ev => {
+  if (!G || $('guia').hidden) return;
+  if (ev.code === 'Space') { ev.preventDefault(); G.p[G.i].k === 'serie' ? $('hecho').click() : pausar(!G.pausa); }
+  if (ev.code === 'ArrowRight') siguiente();
+  if (ev.code === 'ArrowLeft') $('ant').click();
+});
+
+function cerrarGuia() {
+  clearInterval(tic); tic = null;
+  const f = $('video'); f.removeAttribute('src'); delete f.dataset.id;
+  pantallaEncendida(false);
+}
+
+function terminar() {
+  const k = G.k, ej = G.ej;
+  pitido(784, 180, 3);
+  cerrarGuia();
+  const hecho = leer(claveSemana(), {});
+  hecho[k] = true; guardar(claveSemana(), hecho);
+  const otro = k === 'fuerza' ? 'movilidad' : 'fuerza';
+  $('finTit').textContent = (k === 'fuerza' ? 'Fuerza' : 'Movilidad') + ' hecha';
+  $('finTxt').textContent = hecho[otro]
+    ? 'Semana completa: fuerza y movilidad. Nos vemos en el próximo entreno.'
+    : 'Quedó marcada en tu semana. Te falta el día de ' + otro + '.';
+  /* ¿Cómo le quedó cada ejercicio? Sobrado / Justo / Al límite */
+  const sentir = leer('complemento-sentir', {});
+  $('sentir').hidden = !ej.length;
+  $('sentir').innerHTML = ej.length ? '<h3>¿CÓMO TE QUEDÓ CADA UNO?</h3>' + ej.map(e => `
+    <div class="sentir-ej"><p>${e.n}</p><div class="opc" data-ej="${e.n}">
+      ${[['sobrada', 'Sobrado'], ['justa', 'Justo'], ['limite', 'Al límite']].map(([v, t]) =>
+        `<button data-v="${v}" aria-pressed="${sentir[e.n] === v}">${t}</button>`).join('')}
+    </div></div>`).join('') : '';
+  G = null;
+  mostrar('fin');
+}
+$('sentir').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-v]'); if (!b) return;
+  const caja = b.closest('[data-ej]'), s = leer('complemento-sentir', {});
+  s[caja.dataset.ej] = b.dataset.v; guardar('complemento-sentir', s);
+  caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('volver').addEventListener('click', () => { pintarSemana(); mostrar('inicio'); });
+
+/* arranque */
+pintarSonido();
+pintarMetodo();
+pintarSemana();
+pintarDias();
+</script>
+</body>
+</html>
