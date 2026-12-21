@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu registro, Gym Cíclico</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#710D0B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#33201C;--ink2:#6B4B42;--red:#C7372C;--bur:#710D0B;--gold:#B8963E;--paper:#FBF7F1;--paper2:#F6EEE2;--line:#E2D3BD;
+  --title:'Anton SC','Impact','Arial Narrow',sans-serif;--body:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;
+  --n:#E3CFCC;--c:#F3E4B8;--l:#F4BDB4;--a:#D9E3CE;--b:#D8DCE6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.t{font-family:var(--title);font-weight:400;letter-spacing:.4px}
+button{font:inherit;cursor:pointer;border:0}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.marca{font-size:14px;letter-spacing:3px;color:var(--gold)}
+h1{font-size:40px;line-height:1;color:var(--bur)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:16px}
+.hoy{border:0;padding:18px}
+.hoy .dia{font-size:16px;font-weight:600;color:var(--ink2)}
+.hoy .luna{font-size:34px;line-height:1.05;margin:4px 0 10px}
+.toca{font-size:15px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:1px}
+.ses{font-size:26px;line-height:1.1;color:var(--bur);margin-top:2px}
+.nota{font-size:16px;color:var(--ink2);margin-top:6px}
+.btn{display:block;width:100%;padding:15px 14px;border-radius:9px;font-size:19px;font-weight:700;text-align:center}
+.btn.main{background:var(--bur);color:#fff;font-family:var(--title);font-weight:400;font-size:22px;letter-spacing:.5px}
+.btn.sec{background:var(--paper2);color:var(--ink);border:1.5px solid var(--line)}
+.fila{display:flex;gap:10px}
+.fila .btn{font-size:17px}
+.elegir{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.listo{background:#E7F0E1;border:1.5px solid #A9C49A;border-radius:10px;padding:14px;font-weight:600}
+.listo b{font-family:var(--title);font-weight:400;font-size:22px;color:#3F6B33;display:block}
+.link{background:none;color:var(--red);font-weight:600;text-decoration:underline;padding:6px 0;font-size:16px}
+label{font-weight:600;display:block;margin-bottom:8px}
+input[type=date]{font:inherit;font-size:20px;padding:12px;width:100%;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.hist h2{font-size:22px;color:var(--bur);margin-bottom:6px}
+.hist table{width:100%;border-collapse:collapse;font-size:16px}
+.hist td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
+.hist td:first-child{color:var(--ink2);white-space:nowrap;width:1%}
+.pie{font-size:14px;color:var(--ink2);text-align:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div>
+    <div class="marca t">♛ GYM CÍCLICO</div>
+    <h1 class="t">Tu registro</h1>
+  </div>
+
+  <div id="cargando" class="card">Cargando tu registro…</div>
+  <div id="sinCodigo" class="card" hidden>Este enlace no está completo. Abre tu registro desde el enlace que te mandó Brayan.</div>
+  <div id="ajuste" class="card" hidden style="border-color:var(--gold);background:var(--paper2)"><b class="t" style="font-size:22px;color:var(--bur);display:block">Es momento de ajustar tu plan</b>Ya completaste tus 2 ciclos con este plan. Tu cuerpo se adaptó, y ahora necesita un ajuste para seguir avanzando. Escríbele a Brayan.</div>
+
+  <!-- Primera vez -->
+  <section id="inicio" class="card" hidden>
+    <p style="margin-bottom:12px">Este es tu registro. Cada día te dice en qué luna estás y qué sesión te toca, y al terminar marcas con un toque.</p>
+    <label for="fecha">¿Qué día empezó tu última regla?</label>
+    <input type="date" id="fecha">
+    <p class="nota" id="errFecha" hidden>Escoge una fecha de hoy o de antes.</p>
+    <button class="btn main" id="guardar" style="margin-top:14px">Empezar</button>
+  </section>
+
+  <!-- Día a día -->
+  <section id="dia" hidden>
+    <div class="card hoy" id="hoyCard">
+      <div class="dia" id="txtDia"></div>
+      <div class="luna t" id="txtLuna"></div>
+      <div id="bloqueSesion">
+        <div class="toca">Hoy te toca</div>
+        <div class="ses t" id="txtSes"></div>
+        <div class="nota" id="txtNota"></div>
+      </div>
+    </div>
+
+    <div id="acciones" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+      <div id="elegir" class="elegir" hidden></div>
+      <button class="btn main" id="hecho">Hice esta sesión</button>
+      <div class="fila">
+        <button class="btn sec" id="minimo">Hice el mínimo</button>
+        <button class="btn sec" id="dolor">Día de dolor</button>
+      </div>
+    </div>
+
+    <div id="listoHoy" class="listo" hidden>
+      <b>Hoy ya entrenaste ✓</b>
+      <span id="txtListo"></span><br>
+      <button class="link" id="deshacer">Deshacer</button>
+    </div>
+
+    <div id="finde" class="card" hidden>
+      <b>Hoy descansas.</b> Sábado y domingo son para recuperarte, el lunes sigues con tu sesión.<br>
+      <button class="link" id="verAcciones">Hoy entrené de todas formas</button>
+    </div>
+  </section>
+
+  <section id="hist" class="card hist" hidden>
+    <h2 class="t">Lo que llevas</h2>
+    <table id="tabla"></table>
+  </section>
+
+  <section id="extra" style="display:flex;flex-direction:column;gap:10px" hidden>
+    <button class="btn sec" id="regla">Me llegó la regla hoy</button>
+    <button class="link" id="cambiarFecha">Corregir la fecha de mi regla</button>
+  </section>
+
+  <p class="pie">Tu registro le llega a Brayan, así sigue tu avance contigo.</p>
+</main>
+
+<script>
+const SB_URL='https://brqojlcdtzmqfurztbnm.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJycW9qbGNkdHptcWZ1cnp0Ym5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODU0MzgsImV4cCI6MjA5NzA2MTQzOH0.488ohWs2e33EWQ_J_OFfH7GIypItGKBN7GoR6_ymS_4';
+/* sesiones de cada luna: 'R' = recuperación activa */
+const LUNAS={
+  n:{nombre:'Luna Nueva',col:'var(--n)',lista:['S','R','S','R','S'],libre:true},
+  c:{nombre:'Luna Creciente',col:'var(--c)',lista:['S','S','R','S','S','R','S','S']},
+  l:{nombre:'Luna Llena',col:'var(--l)',lista:['S','S','S']},
+  a:{nombre:'Luna Menguante A',col:'var(--a)',lista:['S','S','R','S','S','R','S']},
+  b:{nombre:'Luna Menguante B',col:'var(--b)',lista:['S','R','S','R','S']}
+};
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const CODIGO=params.get('c')||localStorage.getItem('gc-registro-codigo');
+if(params.get('c'))localStorage.setItem('gc-registro-codigo',params.get('c'));
+let st={regla:null,inicio:null,reg:[]};
+
+async function rpc(fn,args){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const fallo=()=>alert('No se pudo guardar, revisa tu internet e intenta otra vez.');
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const hoyISO=()=>iso(new Date());
+const dias=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const diaCiclo=()=>dias(st.regla,hoyISO())+1;
+const fase=d=>d<=5?'n':d<=15?'c':d<=18?'l':d<=25?'a':'b';
+const fmt=s=>parse(s).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'});
+
+function etiqueta(f,i){const r=LUNAS[f].lista[i-1]==='R';return r?`Sesión ${i}, recuperación activa`:`Sesión ${i}`;}
+function siguiente(f){
+  const hechas=st.reg.filter(r=>r.regla===st.regla&&r.f===f&&(r.tipo==='S'||r.tipo==='M')).length;
+  return hechas%LUNAS[f].lista.length+1;
+}
+async function registrar(tipo,num){
+  const d=diaCiclo(),f=fase(d),r={id:uid(),fecha:hoyISO(),regla:st.regla,dia:d,f,tipo,num:num||null};
+  try{await rpc('revision_registrar',{p_codigo:CODIGO,p_id:r.id,p_fecha:r.fecha,p_regla:r.regla,p_dia:r.dia,p_fase:r.f,p_tipo:r.tipo,p_num:r.num});}
+  catch(e){fallo();return;}
+  st.reg.push(r);pintar();
+}
+
+function pintar(){
+  $('cargando').hidden=true;
+  $('ajuste').hidden=!(st.inicio&&dias(st.inicio,hoyISO())>=56);
+  if(!st.regla){$('inicio').hidden=false;['dia','hist','extra'].forEach(i=>$(i).hidden=true);return;}
+  $('inicio').hidden=true;$('dia').hidden=false;$('extra').hidden=false;
+  const d=diaCiclo(),f=fase(d),L=LUNAS[f];
+  $('hoyCard').style.background=L.col;
+  $('txtDia').textContent=`${fmt(hoyISO())}, día ${d} de tu ciclo`;
+  $('txtLuna').textContent=L.nombre;
+  const n=siguiente(f),esR=L.lista[n-1]==='R';
+  if(L.libre){
+    $('txtSes').textContent='La que tu cuerpo pida';
+    $('txtNota').textContent='Escoge cualquiera de las 5 sesiones de tu lista de Luna Nueva y marca abajo cuál hiciste.';
+  }else{
+    $('txtSes').textContent=etiqueta(f,n);
+    $('txtNota').textContent=esR?'Está en la página 8 de tu plan, son 20 a 30 minutos.':`Búscala en la lista de ${L.nombre} de tu plan.`;
+  }
+  if(d>30) $('txtNota').textContent+=' Tu regla todavía no llega, sigues en Luna Menguante B hasta que llegue.';
+
+  const hoyReg=st.reg.filter(r=>r.fecha===hoyISO());
+  const finde=[0,6].includes(new Date().getDay());
+  const yaHoy=hoyReg.length>0;
+  $('listoHoy').hidden=!yaHoy;
+  $('acciones').hidden=yaHoy||(finde&&!window._forzar);
+  $('finde').hidden=yaHoy||!finde||!!window._forzar;
+  if(yaHoy){$('txtListo').textContent=texto(hoyReg[hoyReg.length-1]);$('bloqueSesion').hidden=true;}else $('bloqueSesion').hidden=false;
+
+  $('elegir').hidden=!L.libre;$('hecho').hidden=!!L.libre;
+  if(L.libre){$('elegir').innerHTML=L.lista.map((x,i)=>`<button class="btn main" data-n="${i+1}">Hice la ${etiqueta(f,i+1)}</button>`).join('');
+    $('elegir').querySelectorAll('button').forEach(b=>b.onclick=()=>registrar('S',+b.dataset.n));}
+
+  const filas=st.reg.slice().reverse().slice(0,40).map(r=>`<tr><td>${fmt(r.fecha)}</td><td>${texto(r)}</td></tr>`).join('');
+  $('hist').hidden=!filas;$('tabla').innerHTML=filas;
+}
+function texto(r){
+  const L=LUNAS[r.f].nombre;
+  if(r.tipo==='D')return `${L}, Día de dolor`;
+  if(r.tipo==='M'&&!r.num)return `${L}, el mínimo`;
+  if(r.tipo==='M')return `${L}, el mínimo de la ${etiqueta(r.f,r.num).toLowerCase()}`;
+  return `${L}, ${etiqueta(r.f,r.num)}`;
+}
+async function ponerRegla(v,corregir){
+  try{await rpc('revision_set_regla',{p_codigo:CODIGO,p_fecha:v,p_corregir:corregir});}catch(e){fallo();return;}
+  if(corregir&&st.regla)st.reg.forEach(r=>{if(r.regla===st.regla)r.regla=v;});
+  st.regla=v;pintar();
+}
+
+$('guardar').onclick=()=>{const v=$('fecha').value;if(!v||v>hoyISO()){$('errFecha').hidden=false;return;}
+  const c=!!window._corrigiendo;window._corrigiendo=false;ponerRegla(v,c);};
+$('hecho').onclick=()=>{const f=fase(diaCiclo());registrar('S',siguiente(f));};
+$('minimo').onclick=()=>{const f=fase(diaCiclo());registrar('M',LUNAS[f].libre?null:siguiente(f));};
+$('dolor').onclick=()=>registrar('D');
+$('deshacer').onclick=async()=>{const hoy=st.reg.filter(r=>r.fecha===hoyISO());const r=hoy[hoy.length-1];if(!r)return;
+  try{await rpc('revision_borrar',{p_codigo:CODIGO,p_id:r.id});}catch(e){fallo();return;}
+  st.reg=st.reg.filter(x=>x.id!==r.id);window._forzar=false;pintar();};
+$('verAcciones').onclick=()=>{window._forzar=true;pintar();};
+$('regla').onclick=()=>{if(confirm('¿Hoy empezó tu regla? Hoy pasa a ser tu día 1, Luna Nueva.'))ponerRegla(hoyISO(),false);};
+$('cambiarFecha').onclick=()=>{window._corrigiendo=true;$('fecha').value=st.regla;$('inicio').hidden=false;$('dia').hidden=true;$('extra').hidden=true;$('hist').hidden=true;};
+$('fecha').max=hoyISO();
+
+(async()=>{
+  if(!CODIGO){$('cargando').hidden=true;$('sinCodigo').hidden=false;return;}
+  try{
+    const e=await rpc('revision_estado',{p_codigo:CODIGO});
+    if(!e){$('cargando').hidden=true;$('sinCodigo').hidden=false;return;}
+    st={regla:e.regla,inicio:e.inicio,reg:(e.registros||[]).map(r=>({...r,id:r.id}))};
+    pintar();
+  }catch(err){$('cargando').textContent='No se pudo abrir tu registro, revisa tu internet y vuelve a abrirlo.';}
+})();
+</script>
+</body>
+</html>
