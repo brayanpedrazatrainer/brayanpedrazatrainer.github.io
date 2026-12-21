@@ -96,8 +96,9 @@ input[type=date]{font:inherit;font-size:20px;padding:12px;width:100%;border:1.5p
     </div>
 
     <div id="finde" class="card" hidden>
-      <b>Hoy descansas.</b> Sábado y domingo son para recuperarte, el lunes sigues con tu sesión.<br>
-      <button class="link" id="verAcciones">Hoy entrené de todas formas</button>
+      <b>Hoy descansas.</b> Sábado y domingo son para recuperarte, el lunes sigues con tu sesión. Si hoy hiciste tu recuperación activa, márcala aquí, no te cambia la sesión del lunes.<br>
+      <button class="btn main" id="recFinde" style="margin-top:10px">Hice mi recuperación activa</button>
+      <button class="link" id="verAcciones">Hoy entrené una sesión de mi lista</button>
     </div>
   </section>
 
@@ -196,6 +197,7 @@ function pintar(){
 function texto(r){
   const L=LUNAS[r.f].nombre;
   if(r.tipo==='D')return `${L}, Día de dolor`;
+  if(r.tipo==='R')return `${L}, recuperación activa del fin de semana`;
   if(r.tipo==='M'&&!r.num)return `${L}, el mínimo`;
   if(r.tipo==='M')return `${L}, el mínimo de la ${etiqueta(r.f,r.num).toLowerCase()}`;
   return `${L}, ${etiqueta(r.f,r.num)}`;
@@ -214,6 +216,7 @@ $('dolor').onclick=()=>registrar('D');
 $('deshacer').onclick=async()=>{const hoy=st.reg.filter(r=>r.fecha===hoyISO());const r=hoy[hoy.length-1];if(!r)return;
   try{await rpc('revision_borrar',{p_codigo:CODIGO,p_id:r.id});}catch(e){fallo();return;}
   st.reg=st.reg.filter(x=>x.id!==r.id);window._forzar=false;pintar();};
+$('recFinde').onclick=()=>registrar('R');
 $('verAcciones').onclick=()=>{window._forzar=true;pintar();};
 $('regla').onclick=()=>{if(confirm('¿Hoy empezó tu regla? Hoy pasa a ser tu día 1, Luna Nueva.'))ponerRegla(hoyISO(),false);};
 $('cambiarFecha').onclick=()=>{window._corrigiendo=true;$('fecha').value=st.regla;$('inicio').hidden=false;$('dia').hidden=true;$('extra').hidden=true;$('hist').hidden=true;};
