@@ -406,7 +406,8 @@ const SEMANAS=[
   niv:{1:{s:3,r:'10',d:90,t:'75 a 90 segundos'},2:{s:4,r:'8 a 12',d:75,t:'60 a 75 segundos'}},dos:{1:{s:2,r:'10'},2:{s:2,r:'8 a 12'}},
   ses:[['Sentadilla','Empujar','Rotación'],['Bisagra','Jalar','Marcha'],['Sentadilla','Jalar','Cargada'],['Bisagra','Empujar','Rotación'],['Bisagra','Marcha','Cargada']],
   orden:{3:'SSS',4:'SSSS',5:'SSSSS'},
-  blin:[['Desplante con rodilla sobre la punta','40 s por lado'],['Sentadilla a una pierna asistida','30 s por lado']],
+  blin:[['Desplante con rodilla sobre la punta','40 s por lado'],['Elevación de talones en un escalón','40 s']],
+  est:[['Sentadilla a una pierna asistida','30 s por lado'],['Plancha lateral con rodillas','25 s por lado']],
   car:['Cruce de pierna con brazo de pie','Skipping brazos al frente','Desplante y pierna arriba']},
  {id:'conquistar',n:'Conquistar',ent:'Expresar',int:'Expresar potencia, tu semana más fuerte.',
   esf:'Terminas la serie y sientes que podrías hacer 1 o 2 repeticiones más.',
@@ -414,13 +415,15 @@ const SEMANAS=[
   ses:[['Sentadilla','Empujar','Rotación'],['Bisagra','Jalar','Marcha'],['Sentadilla','Cargada','Empujar']],
   orden:{3:'SSS',4:'SSRS',5:'SSRSR'},
   blin:[['Tobillo en media rodilla','40 s por lado'],['Desplante con rodilla sobre la punta','40 s por lado']],
+  est:[['Equilibrio en una pierna con pierna al frente','40 s por lado'],['Plancha lateral con rodillas','25 s por lado']],
   car:['Escaladora dinámica','Tijera','Marcha lateral']},
  {id:'sostener',n:'Sostener',ent:'Integrar',int:'Integrar el patrón con coordinación.',
   esf:'Terminas la serie y sientes que podrías hacer 3 o 4 repeticiones más.',
   niv:{1:{s:3,r:'10',d:90,t:'75 a 90 segundos'},2:{s:3,r:'8 a 10',d:75,t:'60 a 75 segundos'}},
   ses:[['Sentadilla','Empujar','Rotación','Marcha'],['Bisagra','Jalar','Marcha','Cargada'],['Sentadilla','Jalar','Cargada','Rotación'],['Bisagra','Empujar','Marcha','Rotación'],['Marcha','Rotación','Cargada','Sentadilla']],
   orden:{3:'SSS',4:'SSSS',5:'SSRSS'},
-  blin:[['Equilibrio en un pie junto a la pared','30 s por lado'],['Equilibrio en una pierna con pierna al frente','40 s por lado']],
+  blin:[['Cambio 90/90 sin manos','60 s'],['Desplante con rotación de tronco','30 s por lado']],
+  est:[['Equilibrio en un pie junto a la pared','30 s por lado'],['Equilibrio en una pierna con pierna al frente','40 s por lado']],
   car:['Polichilenas','Skipping','Desplazamientos laterales en jumping jacks']},
  {id:'blindar',n:'Blindar',ent:'Mantener',int:'Mantener sin destruir.',
   esf:'Terminas la serie y sientes que podrías hacer 4 o 5 repeticiones más.',
@@ -428,6 +431,7 @@ const SEMANAS=[
   ses:[['Sentadilla','Empujar','Rotación'],['Bisagra','Jalar','Marcha'],['Rotación','Cargada','Sentadilla']],
   orden:{3:'SSS',4:'SRSS',5:'SRSRS'},
   blin:[['90/90 con inclinación al frente','45 s por lado'],['Cambio 90/90 con brazos cruzados','60 s']],
+  est:[['Equilibrio en un pie junto a la pared','30 s por lado'],['Plancha lateral con rodillas','25 s por lado']],
   car:['Polichilenas','Skipping']}];
 const RECUP=[['Movilidad articular','3 min'],['Tobillo en media rodilla','30 s por lado'],['90/90 de cadera','30 s por lado'],['Cambio 90/90 sin manos','45 s'],['Figura 4 acostado','30 s por lado'],['Bisagra con pie adelante','30 s por lado'],['Desplante con rotación de tronco','30 s por lado'],['Brazos arriba y en W de pie','45 s']];
 const LUGAR={A:'Solo cuerpo',B:'Mancuernas',C:'Gimnasio'};
@@ -501,13 +505,14 @@ const seg=(acc,ops,val)=>`<div class="seg">${ops.map(([v,t])=>`<button data-a="$
 const video=n=>M.videos[n]?`<button class="link" data-a="video" data-v="${h(n)}">${videoEn===n?'Cerrar video':'Ver video'}</button>`:'';
 const marco=n=>videoEn===n&&M.videos[n]?`<iframe class="video" title="${h(n)}" src="https://www.youtube-nocookie.com/embed/${M.videos[n]}?autoplay=1&mute=1&loop=1&playlist=${M.videos[n]}&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`:'';
 const guiada=l=>`<ul class="lista">${l.map(([n,t])=>`<li><span>${n}<br>${video(n)}</span><em>${t}</em></li>${videoEn===n?`<li>${marco(n)}</li>`:''}`).join('')}</ul>`;
+const paso=(n,t,l)=>`<div><p class="marca t">ESCALÓN ${n}</p><h2>${t}</h2>${guiada(l)}</div>`;
 function pintar(){
-  const y=scrollY;
+  const y=scrollY,abiertos={};document.querySelectorAll('#app details').forEach(d=>abiertos[d.firstElementChild.textContent]=d.open);
   $('app').innerHTML=`<header><p class="marca t">GYM CÍCLICO PARA HOMBRES</p><h1>${P.nombre?'Bitácora de '+h(P.nombre):'Tu bitácora'}</h1></header>`+
   (!P.aj||editar?vAjustes():D?vSesion():`<nav class="tabs">${[['hoy','Hoy'],['plan','Mi plan'],['prog','Progreso']].map(([v,t])=>`<button data-a="vista" data-v="${v}" aria-pressed="${vista===v}">${t}</button>`).join('')}</nav>`+
    (cola.length&&errorNube?`<p class="aviso">Hay ${cola.length} cambios guardados solo en este celular. Se suben cuando vuelva el internet.</p>`:'')+
    {hoy:vHoy,plan:vPlan,prog:vProg}[vista]());
-  scrollTo(0,y)}
+  document.querySelectorAll('#app details').forEach(d=>{const k=d.firstElementChild.textContent;if(k in abiertos)d.open=abiertos[k]});scrollTo(0,y)}
 
 function vAjustes(){
   const a=editar||{inicio:lunes(mas(hoy(),parse(hoy()).getDay()===1?0:7)),dias:4,nivel:2,esc:'C'};if(!editar)editar=a;
@@ -536,13 +541,14 @@ function vHoy(){
   const ej=ejerciciosDe(w.sem,sig.pat,elegido);
   return out+`<section class="card"><p class="marca t">HOY TE TOCA LA SESIÓN ${sig.num}</p><h2>${sig.pat.join(', ')}</h2>${seg('lugar',Object.entries(LUGAR),elegido)}
   <ul class="lista">${ej.map(e=>`<li><span><small>${e.pat.toUpperCase()}</small>${e.n}</span><em>${e.s} × ${meta(e.n,e.r).replace(' repeticiones','')}</em></li>`).join('')}</ul>
-  <p class="dim">Descanso de ${v.t} entre series.</p><button class="btn" data-a="empezar" data-v="${sig.num}">Empezar la sesión ${sig.num}</button>
+  <p class="dim">Descanso de ${v.t} entre series. Antes de la fuerza haces movilidad, blindaje y estabilidad, están al empezar la sesión.</p><button class="btn" data-a="empezar" data-v="${sig.num}">Empezar la sesión ${sig.num}</button>
   ${otra}</section>`}
 
 function vSesion(){
   const S=SEMANAS[D.sem],v=S.niv[P.aj.nivel],tot=D.ej.reduce((a,e)=>a+e.series.length,0),ok=D.ej.reduce((a,e)=>a+hechas(e),0);
   let out=`<section class="card oro"><p class="marca t">${S.n.toUpperCase()}, SESIÓN ${D.num}</p><h2>${D.pat.join(', ')}</h2><p class="mute">${S.esf} Descanso de ${v.t}.</p><p>${ok} de ${tot} series, ${LUGAR[D.esc].toLowerCase()}</p></section>
-  <details class="card" ${ok?'':'open'}><summary>Antes: movilidad, blindaje y activación</summary>${guiada([['Movilidad articular','3 min'],...S.blin,['Skipping','10 s'],['Polichilenas','10 s'],['Marcha lateral','10 s']])}</details>`;
+  <details class="card" ${ok?'':'open'}><summary>Escalones 1, 2 y 3: prepara tu cuerpo</summary>${paso(1,'Movilidad articular',[['Movilidad articular','3 min']])}${paso(2,'Blindaje articular',S.blin)}${paso(3,'Estabilidad funcional',S.est)}</details>
+  <section class="card"><p class="marca t">ESCALÓN 4</p><h2>Fuerza global</h2><details><summary>Activación, justo antes de empezar</summary>${guiada([['Skipping','10 s'],['Polichilenas','10 s'],['Marcha lateral','10 s']])}</details></section>`;
   D.ej.forEach((e,i)=>{const u=ultima(e.n,D.id),t=porTiempo(e.n);
     out+=`<section class="card"><div><span class="pat">${e.pat.toUpperCase()}, ${ZONAS[e.pat].toUpperCase()}</span><h2>${h(e.n)}</h2><p class="mute">${e.series.length} series de ${meta(e.n,e.r)}. ${h(e.como)}.</p></div>
     <div class="fila">${video(e.n)}<button class="link" data-a="cambiar" data-v="${i}">Cambiar ejercicio</button></div>${marco(e.n)}${videoEn===e.n&&NOTAS[e.n]?`<p class="dim">${NOTAS[e.n]}</p>`:''}
