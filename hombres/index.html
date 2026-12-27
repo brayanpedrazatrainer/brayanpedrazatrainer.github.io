@@ -436,6 +436,7 @@ const SEMANAS=[
 const RECUP=[['Movilidad articular','3 min'],['Tobillo en media rodilla','30 s por lado'],['90/90 de cadera','30 s por lado'],['Cambio 90/90 sin manos','45 s'],['Figura 4 acostado','30 s por lado'],['Bisagra con pie adelante','30 s por lado'],['Desplante con rotación de tronco','30 s por lado'],['Brazos arriba y en W de pie','45 s']];
 const LUGAR={A:'Solo cuerpo',B:'Mancuernas',C:'Gimnasio'};
 const ENER={1:'Baja',2:'Normal',3:'Alta'},ESF={1:'Sobrado',2:'Justo',3:'Al límite'};
+const CARDIO=['Trote','Caminata','Bicicleta','Elíptica','Otro'],RITMO={1:'Suave',2:'Medio',3:'Fuerte'};
 
 /* ---------- utilidades ---------- */
 const SB='https://brqojlcdtzmqfurztbnm.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJycW9qbGNkdHptcWZ1cnp0Ym5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODU0MzgsImV4cCI6MjA5NzA2MTQzOH0.488ohWs2e33EWQ_J_OFfH7GIypItGKBN7GoR6_ymS_4';
@@ -464,7 +465,7 @@ const COD=LOCAL?'prueba':(q.get('c')||localStorage.getItem('gch-codigo'));
 if(!LOCAL&&q.get('c'))localStorage.setItem('gch-codigo',COD);
 const K='gch-'+COD,leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(K+k))??d}catch(e){return d}},poner=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
 let P=leer('-perfil',{nombre:'',aj:null}),R=leer('-reg',[]),D=leer('-borrador',null),cola=leer('-cola',[]);
-let vista='hoy',lugar=null,energia=2,exSel=null,cicloSel=null,editar=false,mostrarFin=false,videoEn=null,errorNube='';
+let vista='hoy',lugar=null,energia=2,exSel=null,cicloSel=null,editar=false,mostrarFin=false,videoEn=null,errorNube='',C=null; /* C = cardio que se está escribiendo */
 async function rpc(fn,a){
   const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:COD,...a})});
   if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
@@ -473,13 +474,16 @@ function subir(){return subiendo||(subiendo=(async()=>{
   if(LOCAL){cola=[];poner('-cola',cola);return}
   try{while(cola.length){const[fn,a]=cola[0];await rpc(fn,a);cola.shift();poner('-cola',cola)}errorNube=''}catch(e){errorNube='x'}
 })().finally(()=>{subiendo=null}))}
-const encolar=(fn,a)=>{cola.push([fn,a]);poner('-cola',cola);subir().then(()=>{if(!D)pintar()})};
+const encolar=(fn,a)=>{cola.push([fn,a]);poner('-cola',cola);subir().then(()=>{if(!D&&!C)pintar()})};
 const guardaD=()=>poner('-borrador',D);
 
 /* ---------- plan ---------- */
 function semanaDe(f){const n=Math.floor(difer(P.aj.inicio,f)/7),m=Math.max(0,n);return{n:m,ciclo:Math.floor(m/4)+1,sem:m%4,lunes:mas(P.aj.inicio,m*7),antes:n<0}}
 function planDe(sem,dias){let k=0;return[...SEMANAS[sem].orden[dias]].map((c,i)=>c==='R'?{num:i+1,tipo:'R'}:{num:i+1,tipo:'S',pat:SEMANAS[sem].ses[k++]})}
-const deSemana=n=>R.filter(r=>r.n===n);
+const deSemana=n=>R.filter(r=>r.n===n&&r.tipo!=='C');
+/* minutos de cardio: el del final de la sesión (cmin) más el de días aparte (tipo C) */
+const cardioDe=r=>r.tipo==='C'?r.min||0:r.cmin||0;
+const nombreDe=r=>r.tipo==='C'?'cardio, '+h(r.act).toLowerCase():r.tipo==='R'?'recuperación activa':'sesión '+r.num;
 function ejerciciosDe(sem,pat,esc){
   const S=SEMANAS[sem],v=S.niv[P.aj.nivel],out=[];
   pat.forEach(p=>{const e=M.ejercicios[p][S.id],x=e[esc],como=(x.como||e.ejecucion).replace(/ · /g,', ');
@@ -509,9 +513,9 @@ const paso=(n,t,l)=>`<div><p class="marca t">ESCALÓN ${n}</p><h2>${t}</h2>${gui
 function pintar(){
   const y=scrollY,abiertos={};document.querySelectorAll('#app details').forEach(d=>abiertos[d.firstElementChild.textContent]=d.open);
   $('app').innerHTML=`<header><p class="marca t">GYM CÍCLICO PARA HOMBRES</p><h1>${P.nombre?'Bitácora de '+h(P.nombre):'Tu bitácora'}</h1></header>`+
-  (!P.aj||editar?vAjustes():D?vSesion():`<nav class="tabs">${[['hoy','Hoy'],['plan','Mi plan'],['prog','Progreso']].map(([v,t])=>`<button data-a="vista" data-v="${v}" aria-pressed="${vista===v}">${t}</button>`).join('')}</nav>`+
+  (!P.aj||editar?vAjustes():D?vSesion():C?vCardio():`<nav class="tabs">${[['hoy','Hoy'],['plan','Mi plan'],['prog','Progreso']].map(([v,t])=>`<button data-a="vista" data-v="${v}" aria-pressed="${vista===v}">${t}</button>`).join('')}</nav>`+
    (cola.length&&errorNube?`<p class="aviso">Hay ${cola.length} cambios guardados solo en este celular. Se suben cuando vuelva el internet.</p>`:'')+
-   {hoy:vHoy,plan:vPlan,prog:vProg}[vista]());
+   {hoy:()=>vHoy()+vMasCardio(),plan:vPlan,prog:vProg}[vista]());
   document.querySelectorAll('#app details').forEach(d=>{const k=d.firstElementChild.textContent;if(k in abiertos)d.open=abiertos[k]});scrollTo(0,y)}
 
 function vAjustes(){
@@ -532,7 +536,7 @@ function vHoy(){
   let out=`<section class="card oro"><p class="marca t">${w.antes?'ARRANCAS EL '+fmt(P.aj.inicio).toUpperCase():`CICLO ${w.ciclo}, SEMANA ${w.sem+1} DE 4`}</p><p class="t sem">${S.n}</p>
   <p><b>Intención: ${S.ent}.</b> ${S.int}</p><p class="mute"><b>Tu peso:</b> ${S.esf}</p><p class="mute">Llevas ${reg.filter(r=>r.num).length} de ${plan.length} esta semana.</p></section>`;
   const deHoy=R.filter(r=>r.fecha===hoy());
-  if(deHoy.length)out+=`<section class="card"><b>Hoy ya registraste: ${deHoy.map(r=>r.tipo==='R'?'recuperación activa':'sesión '+r.num).join(', ')}.</b></section>`;
+  if(deHoy.length)out+=`<section class="card"><b>Hoy ya registraste: ${deHoy.map(nombreDe).join(', ')}.</b></section>`;
   if(!sig)return out+`<section class="card"><h2>Semana completa</h2><p class="mute">Hiciste todo lo de esta semana. Si te quieres mover, haz recuperación activa.</p>${guiada(RECUP)}<button class="btn sec" data-a="recup" data-v="">Hice recuperación activa</button></section>`;
   out+=`<section class="card"><p class="lab">¿Cómo llegas hoy?</p>${seg('energia',[[1,'Baja'],[2,'Normal'],[3,'Alta']],energia)}
   ${energia==1&&sig.tipo==='S'?'<p class="mute">Con energía baja puedes hacer recuperación activa y dejar esta sesión para mañana, no la pierdes.</p><button class="btn sec" data-a="recup" data-v="">Hoy hice recuperación activa</button>':''}</section>`;
@@ -543,6 +547,16 @@ function vHoy(){
   <ul class="lista">${ej.map(e=>`<li><span><small>${e.pat.toUpperCase()}</small>${e.n}</span><em>${e.s} × ${meta(e.n,e.r).replace(' repeticiones','')}</em></li>`).join('')}</ul>
   <p class="dim">Descanso de ${v.t} entre series. Antes de la fuerza haces movilidad, blindaje y estabilidad, están al empezar la sesión.</p><button class="btn" data-a="empezar" data-v="${sig.num}">Empezar la sesión ${sig.num}</button>
   ${otra}</section>`}
+
+function vMasCardio(){return`<section class="card"><h2>Cardio</h2><p class="mute">Si trotaste, caminaste o montaste bicicleta aparte de tu sesión, regístralo aquí. No te adelanta el plan de fuerza.</p><button class="btn sec" data-a="cardio">Registrar cardio</button></section>`}
+function vCardio(){return`<section class="card oro"><h2>Registra tu cardio</h2>
+  <div><p class="lab">¿Qué hiciste?</p>${seg('cAct',CARDIO.map(x=>[x,x]),C.act)}</div>
+  <div><label for="cMin">Minutos</label><input id="cMin" inputmode="numeric" data-c="cMin" value="${C.min??''}"></div>
+  <div><label for="cKm">Kilómetros, si los sabes</label><input id="cKm" inputmode="decimal" data-c="cKm" value="${C.km==null?'':kgT(C.km)}"></div>
+  <div><p class="lab">¿Cómo fue el ritmo?</p>${seg('cRit',Object.entries(RITMO),C.ritmo)}</div>
+  <div><label for="cFec">Fecha</label><input type="date" id="cFec" data-c="cFec" max="${hoy()}" value="${C.fecha}"></div>
+  <div><label for="cNota">Nota</label><textarea id="cNota" rows="2" maxlength="1000" data-c="cNota">${h(C.nota)}</textarea></div>
+  <button class="btn" data-a="cGuardar">Guardar cardio</button></section><button class="link" data-a="cSalir">Salir sin guardar</button>`}
 
 function vSesion(){
   const S=SEMANAS[D.sem],v=S.niv[P.aj.nivel],tot=D.ej.reduce((a,e)=>a+e.series.length,0),ok=D.ej.reduce((a,e)=>a+hechas(e),0);
@@ -563,6 +577,7 @@ function vSesion(){
   else out+=`<section class="card oro"><h2>Cierra tu sesión</h2>
    <div><label for="fFec">Fecha</label><input type="date" id="fFec" min="${D.lunes}" max="${[hoy(),mas(D.lunes,6)].sort()[0]}" value="${D.fecha}" data-c="fecha"></div>
    <div><label for="fMin">Minutos</label><input id="fMin" inputmode="numeric" value="${D.min??''}" data-c="min"></div>
+   <div><p class="lab">¿Hiciste el cardio del final?</p>${seg('hizoC',[[1,'Sí'],[0,'No']],D.cmin!=null?1:0)}${D.cmin!=null?`<label for="fC" style="margin-top:10px">Minutos de cardio</label><input id="fC" inputmode="numeric" data-c="cmin" value="${D.cmin||''}">`:''}</div>
    <div><label for="fNota">¿Cómo lo viviste?</label><textarea id="fNota" rows="3" maxlength="1000" data-c="nota" placeholder="Energía, técnica, algo que quieras recordar">${h(D.nota)}</textarea></div>
    <button class="btn" data-a="guardar">Guardar en mi bitácora</button></section>`;
   return out+`<button class="link" data-a="descartar">${D.edita?'Salir sin guardar los cambios':'Descartar esta sesión'}</button>`}
@@ -575,13 +590,14 @@ function vPlan(){
    `<button class="btn sec" data-a="editarAj">Cambiar días, nivel o lugar</button>`}
 
 /* ---------- progreso ---------- */
-function grafSemanas(){
-  const w=semanaDe(hoy()),ini=Math.max(0,w.n-11),N=12,W=340,H=150,b=118,top=14,meta=P.aj.dias;
-  const vals=Array.from({length:N},(_,k)=>deSemana(ini+k).length),mx=Math.max(meta,...vals)+.5,al=v=>(b-top)*v/mx,paso=(W-20)/N,bw=18;
-  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entrenos por semana, meta ${meta}">
+/* barras de 12 semanas. valor(n) = dato de la semana n, tip(n,v) = detalle al tocar, meta = línea punteada o 0 */
+function grafSemanas(valor,tip,meta,nombre){
+  const w=semanaDe(hoy()),ini=Math.max(0,w.n-11),N=12,W=340,H=150,b=118,top=meta?14:22;
+  const vals=Array.from({length:N},(_,k)=>valor(ini+k)),alto=Math.max(...vals),mx=meta?Math.max(meta,alto)+.5:alto||1,al=v=>(b-top)*v/mx,paso=(W-20)/N,bw=18;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nombre}">
   ${vals.map((v,k)=>{const x=20+k*paso+(paso-bw)/2,n=ini+k,a=al(v),act=n===w.n;
-   return`<g data-tip="Semana del ${fmt(mas(P.aj.inicio,n*7))}, ${SEMANAS[n%4].n}: ${v} de ${meta}"><rect x="${20+k*paso}" y="0" width="${paso}" height="${H}" fill="transparent"/>${v?`<path d="M${x} ${b}V${b-a+4}q0-4 4-4h${bw-8}q4 0 4 4V${b}z" fill="${act?'#E8CC7F':'#B8963E'}"/>`:''}${act&&v?`<text x="${x+bw/2}" y="${b-a-4}" text-anchor="middle">${v}</text>`:''}<text x="${x+bw/2}" y="${b+17}" text-anchor="middle">${SEMANAS[n%4].n[0]}</text></g>`}).join('')}
-  <line x1="20" x2="${W}" y1="${b}" y2="${b}" stroke="#3A332A"/><line x1="20" x2="${W}" y1="${b-al(meta)}" y2="${b-al(meta)}" stroke="#A0968A" stroke-dasharray="3 4"/><text x="0" y="${b-al(meta)+4}">${meta}</text></svg>`}
+   return`<g data-tip="Semana del ${fmt(mas(P.aj.inicio,n*7))}, ${SEMANAS[n%4].n}: ${tip(n,v)}"><rect x="${20+k*paso}" y="0" width="${paso}" height="${H}" fill="transparent"/>${v?`<path d="M${x} ${b}V${b-a+4}q0-4 4-4h${bw-8}q4 0 4 4V${b}z" fill="${act?'#E8CC7F':'#B8963E'}"/>`:''}${v&&(act||(!meta&&v===alto))?`<text x="${x+bw/2}" y="${b-a-4}" text-anchor="middle">${v}</text>`:''}<text x="${x+bw/2}" y="${b+17}" text-anchor="middle">${SEMANAS[n%4].n[0]}</text></g>`}).join('')}
+  <line x1="20" x2="${W}" y1="${b}" y2="${b}" stroke="#3A332A"/>${meta?`<line x1="20" x2="${W}" y1="${b-al(meta)}" y2="${b-al(meta)}" stroke="#A0968A" stroke-dasharray="3 4"/><text x="0" y="${b-al(meta)+4}">${meta}</text>`:''}</svg>`}
 function grafPeso(f){
   const pts=[];orden().forEach(r=>(r.ej||[]).forEach(e=>{if(familia(e.n)===f&&kgMax(e))pts.push({r,e,k:kgMax(e)})}));
   const p=pts.slice(-16),W=340,H=170,l=34,b=134,t=16,ks=p.map(x=>x.k);let mn=Math.min(...ks),mx=Math.max(...ks);if(mn===mx){mn=Math.max(0,mn-5);mx+=5}
@@ -596,8 +612,10 @@ function vProg(){
   if(!R.length)out+='<section class="card"><h2>Aquí vas a ver tu avance</h2><p class="mute">Registra tu primera sesión y aparecen tus gráficas.</p></section>';
   else{
   const kgs=ses.reduce((a,r)=>a+r.ej.reduce((b,e)=>b+(porTiempo(e.n)?0:e.series.reduce((c,s)=>c+(s.ok?(s.kg||0)*(s.reps||0):0),0)),0),0);
-  out+=`<div class="tiles"><div class="tile"><b>${R.length}</b><span>entrenos en total</span></div><div class="tile"><b>${deSemana(w.n).filter(r=>r.num).length} de ${P.aj.dias}</b><span>esta semana</span></div><div class="tile"><b>${Math.round(kgs).toLocaleString('es-CO')}</b><span>kg movidos</span></div></div>
-  <section class="card"><h2>Entrenos por semana</h2><p class="dim">La línea punteada es tu meta. F, C, S y B son Forjar, Conquistar, Sostener y Blindar.</p>${grafSemanas()}<p class="tip dim">Toca una barra para ver el detalle.</p></section>`;
+  out+=`<div class="tiles"><div class="tile"><b>${R.filter(r=>r.tipo!=='C').length}</b><span>entrenos en total</span></div><div class="tile"><b>${deSemana(w.n).filter(r=>r.num).length} de ${P.aj.dias}</b><span>esta semana</span></div><div class="tile"><b>${Math.round(kgs).toLocaleString('es-CO')}</b><span>kg movidos</span></div></div>
+  <section class="card"><h2>Entrenos por semana</h2><p class="dim">La línea punteada es tu meta. F, C, S y B son Forjar, Conquistar, Sostener y Blindar.</p>${grafSemanas(n=>deSemana(n).length,(n,v)=>`${v} de ${P.aj.dias}`,P.aj.dias,`Entrenos por semana, meta ${P.aj.dias}`)}<p class="tip dim">Toca una barra para ver el detalle.</p></section>`;
+  const conC=R.filter(cardioDe),minC=conC.reduce((a,r)=>a+cardioDe(r),0),km=R.reduce((a,r)=>a+(r.km||0),0);
+  out+=`<section class="card"><h2>Cardio</h2>${conC.length?`<p class="dim">Minutos por semana, sumando el del final de tus sesiones y el de días aparte. Llevas ${minC} minutos${km?` y ${kgT(km)} km`:''} en total.</p>${grafSemanas(n=>conC.filter(r=>r.n===n).reduce((a,r)=>a+cardioDe(r),0),(n,v)=>{const k=conC.filter(r=>r.n===n).reduce((a,r)=>a+(r.km||0),0);return v+' minutos'+(k?`, ${kgT(k)} km`:'')},0,'Minutos de cardio por semana')}<p class="tip dim">Toca una barra para ver el detalle.</p>`:'<p class="mute">Cuando registres tu primer cardio, aquí ves tus minutos por semana.</p>'}</section>`;
   const cic=cicloSel||w.ciclo,cs=[...new Set([...R.map(r=>r.ciclo),w.ciclo])].sort((a,b)=>a-b),pl={},he={};
   PATRONES.forEach(p=>pl[p]=he[p]=0);
   SEMANAS.forEach((S,i)=>planDe(i,P.aj.dias).forEach(s=>s.tipo==='S'&&ejerciciosDe(i,s.pat,P.aj.esc).forEach(e=>pl[e.pat]+=e.s)));
@@ -608,10 +626,10 @@ function vProg(){
   const fs=Object.keys(fam).sort((a,b)=>fam[b]-fam[a]);
   if(fs.length){const f=fs.includes(exSel)?exSel:fs[0];out+=`<section class="card"><h2>Peso por ejercicio</h2><p class="dim">El peso más alto de cada sesión, en kg. Es normal que suba y baje con la semana, compara Forjar con Forjar.</p><select aria-label="Ejercicio" data-c="exsel">${fs.map(x=>`<option ${x===f?'selected':''} value="${h(x)}">${h(x.replace(/ ?\(barra\)/,' con barra'))}</option>`).join('')}</select>${grafPeso(f)}<p class="tip dim">Toca un punto para ver las series.</p></section>`}
   out+=`<section class="card"><h2>Cómo viviste cada semana</h2><p class="dim">Para comparar lo que propone el método con lo que sentiste. Al límite es el porcentaje de ejercicios que marcaste así.</p><div class="scroll"><table><tr><th>Semana</th><th>Sesiones</th><th>Energía alta</th><th>Energía baja</th><th>Al límite</th></tr>${SEMANAS.map((S,i)=>{const l=ses.filter(r=>r.sem===i),e=l.flatMap(r=>r.ej).filter(x=>x.esf);return`<tr><td>${S.n}</td><td>${l.length}</td><td>${l.filter(r=>r.energia===3).length}</td><td>${l.filter(r=>r.energia===1).length}</td><td>${e.length?Math.round(100*e.filter(x=>x.esf===3).length/e.length)+"%":'–'}</td></tr>`}).join('')}</table></div></section>
-  <section class="card"><h2>Tu bitácora</h2>${todas.map(r=>`<details><summary>${fmt(r.fecha)}, ${SEMANAS[r.sem].n}, ${r.tipo==='R'?'recuperación activa':'sesión '+r.num}</summary>
+  <section class="card"><h2>Tu bitácora</h2>${todas.map(r=>`<details><summary>${fmt(r.fecha)}, ${SEMANAS[r.sem].n}, ${nombreDe(r)}</summary>
    ${r.tipo==='S'?`<ul class="lista">${r.ej.filter(hechas).map(e=>`<li><span><small>${e.pat.toUpperCase()}</small>${h(e.n)}</span><em>${textoSeries(e)}${e.esf?'<br>'+ESF[e.esf]:''}</em></li>`).join('')}</ul>`:''}
-   <p class="dim">Energía ${ENER[r.energia].toLowerCase()}${r.min?`, ${r.min} minutos`:''}.</p>${r.nota?`<p>${h(r.nota)}</p>`:''}
-   <div class="fila">${r.tipo==='S'?`<button class="link" data-a="corregir" data-v="${r.id}">Corregir</button>`:''}<button class="link" data-a="borrar" data-v="${r.id}">Borrar</button></div></details>`).join('')}</section>`}
+   <p class="dim">${r.tipo==='C'?`${r.min} minutos${r.km?`, ${kgT(r.km)} km`:''}, ritmo ${RITMO[r.ritmo].toLowerCase()}`:`Energía ${ENER[r.energia].toLowerCase()}${r.min?`, ${r.min} minutos`:''}${r.cmin?`, ${r.cmin} de cardio`:''}`}.</p>${r.nota?`<p>${h(r.nota)}</p>`:''}
+   <div class="fila">${r.tipo!=='R'?`<button class="link" data-a="corregir" data-v="${r.id}">Corregir</button>`:''}<button class="link" data-a="borrar" data-v="${r.id}">Borrar</button></div></details>`).join('')}</section>`}
   return out}
 
 /* ---------- descanso ---------- */
@@ -633,6 +651,11 @@ const A={
  recup:v=>{registrar({...nueva(),tipo:'R',num:v?+v:null})},
  empezar:v=>{const w=semanaDe(hoy()),s=planDe(w.sem,P.aj.dias)[v-1],esc=lugar||P.aj.esc;
   D={...nueva(),tipo:'S',num:+v,esc,pat:s.pat,lunes:w.lunes,ej:ejerciciosDe(w.sem,s.pat,esc).map(armar)};if(w.antes)D.lunes=lunes(hoy());guardaD();mostrarFin=false;videoEn=null;scrollTo(0,0)},
+ hizoC:v=>{D.cmin=+v?Math.ceil(SEMANAS[D.sem].car.length*.75):null;guardaD()},
+ cardio:()=>{C={id:uid(),tipo:'C',creado:Date.now(),num:null,fecha:hoy(),act:'Trote',min:null,km:null,ritmo:2,nota:''};scrollTo(0,0)},
+ cAct:v=>{C.act=v},cRit:v=>{C.ritmo=+v},cSalir:()=>{C=null;scrollTo(0,0)},
+ cGuardar:()=>{if(!C.min)return alert('Escribe cuántos minutos hiciste.');if(!C.fecha||C.fecha>hoy())return alert('Escoge una fecha de hoy o de antes.');
+  const w=semanaDe(C.fecha),r={...C,n:w.n,ciclo:w.ciclo,sem:w.sem};C=null;registrar(r);vista='prog';scrollTo(0,0)},
  serie:(v,j)=>{const e=D.ej[v],s=e.series[j];s.ok=!s.ok;if(s.ok){if(s.reps==null)s.reps=porTiempo(e.n)?30:+e.r.split(' ').pop();e.series.slice(+j+1).forEach(x=>{if(!x.ok&&s.kg!=null)x.kg=s.kg});if(!D.edita)descanso(SEMANAS[D.sem].niv[P.aj.nivel].d)}guardaD()},
  esf:(v,j)=>{const e=D.ej[j];e.esf=e.esf===+v?null:+v;guardaD()},
  masSerie:v=>{const l=D.ej[v].series;if(l.length<10)l.push({kg:l.at(-1).kg,reps:null,ok:false});guardaD()},
@@ -641,7 +664,7 @@ const A={
  fin:()=>{if(!D.ej.some(hechas))return alert('Marca al menos una serie para poder guardarla.');mostrarFin=true;const m=Math.round((Date.now()-D.creado)/6e4);if(D.min==null&&m>=5&&m<=180)D.min=m;guardaD()},
  guardar:()=>{if(!D.fecha)return alert('Escoge la fecha.');const{cambia,edita,lunes:_,...r}=D;D=null;guardaD();pararR();registrar(r);vista='prog';scrollTo(0,0)},
  descartar:()=>{if(!confirm(D.edita?'¿Salir sin guardar los cambios?':'¿Descartar esta sesión? Lo que marcaste no se guarda.'))return;D=null;guardaD();pararR();scrollTo(0,0)},
- corregir:v=>{const r=R.find(x=>x.id===v);D=JSON.parse(JSON.stringify(r));D.edita=true;D.lunes=lunes(r.fecha);mostrarFin=true;guardaD();scrollTo(0,0)},
+ corregir:v=>{const r=R.find(x=>x.id===v);if(r.tipo==='C'){C={...r};scrollTo(0,0);return}D=JSON.parse(JSON.stringify(r));D.edita=true;D.lunes=lunes(r.fecha);mostrarFin=true;guardaD();scrollTo(0,0)},
  borrar:v=>{if(!confirm('¿Borrar este entreno de tu bitácora? No se puede recuperar.'))return;R=R.filter(x=>x.id!==v);poner('-reg',R);encolar('hombres_borrar',{p_id:v})}
 };
 function armar(e){const u=ultima(e.n),k=u&&u.igual?kgMax(u.e)||null:null;return{...e,esf:null,series:Array.from({length:e.s},()=>({kg:k,reps:null,ok:false}))}}
@@ -653,6 +676,10 @@ $('app').addEventListener('input',ev=>{const x=ev.target,c=x.dataset.c,s=D&&x.da
   if(c==='kg'){const k=num(x.value);s.kg=k==null?null:Math.min(k,999)}
   else if(c==='reps'){const k=num(x.value);s.reps=k==null?null:Math.min(Math.round(k),999)}
   else if(c==='min'){const k=num(x.value);D.min=k==null?null:Math.min(Math.round(k),600)}
+  else if(c==='cmin'){const k=num(x.value);D.cmin=k==null?0:Math.min(Math.round(k),600)}
+  else if(c==='cMin'){const k=num(x.value);C.min=k==null?null:Math.min(Math.round(k),600)}
+  else if(c==='cKm'){const k=num(x.value);C.km=k?Math.min(k,500):null}
+  else if(c==='cFec')C.fecha=x.value;else if(c==='cNota')C.nota=x.value;
   else if(c==='nota')D.nota=x.value;else if(c==='fecha')D.fecha=x.value;else if(c==='ini')editar.inicio=x.value;else return;
   if(D)guardaD()});
 $('app').addEventListener('change',ev=>{const x=ev.target,c=x.dataset.c;
@@ -660,7 +687,7 @@ $('app').addEventListener('change',ev=>{const x=ev.target,c=x.dataset.c;
   else if(c==='fecha'){if(x.value&&(x.value<x.min||x.value>x.max)){alert('Escoge un día de la misma semana, y que no sea futuro.');D.fecha=x.max;guardaD()}else return}
   else if(c==='cambio'){let n=x.value;if(n==='*')n=(prompt('Escribe el ejercicio')||'').trim().slice(0,80);if(!n)return;const e=D.ej[x.dataset.i];D.ej[x.dataset.i]=armar({n,pat:e.pat,como:e.como,s:e.series.length,r:e.r});D.cambia=null;guardaD()}
   else return;pintar()});
-addEventListener('online',()=>subir().then(()=>{if(!D)pintar()}));
+addEventListener('online',()=>subir().then(()=>{if(!D&&!C)pintar()}));
 
 (async()=>{
   if(!COD){$('app').innerHTML='<p class="marca t">GYM CÍCLICO PARA HOMBRES</p><section class="card">Este enlace no está completo. Abre tu bitácora desde el enlace que te mandó Brayan.</section>';return}
@@ -669,7 +696,7 @@ addEventListener('online',()=>subir().then(()=>{if(!D)pintar()}));
   await subir();
   try{const e=await rpc('hombres_estado',{});
     if(!e){localStorage.removeItem('gch-codigo');$('app').innerHTML='<section class="card">Este enlace no existe. Pídele a Brayan el tuyo.</section>';return}
-    if(!cola.length){P={nombre:e.nombre,aj:e.ajustes};R=e.sesiones||[];poner('-perfil',P);poner('-reg',R);if(!D&&!editar)pintar()}
+    if(!cola.length){P={nombre:e.nombre,aj:e.ajustes};R=e.sesiones||[];poner('-perfil',P);poner('-reg',R);if(!D&&!editar&&!C)pintar()}
     if(!P.aj)pintar();
   }catch(err){if(!P.aj)$('app').innerHTML='<section class="card">No se pudo abrir tu bitácora. Revisa tu internet y vuelve a abrirla.</section>'}
 })();
