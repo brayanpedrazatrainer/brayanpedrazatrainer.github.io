@@ -150,7 +150,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-of
     <p>Para los días que no entrenas conmigo: un día de fuerza y uno de movilidad, con el método Gym Cíclico y video en cada ejercicio.</p>
   </header>
 
-  <section class="metodo" id="metodo" aria-label="Semana del método"></section>
+  <section class="metodo" id="metodo" aria-label="Semana del plan"></section>
 
   <section class="semana" aria-label="Tu semana">
     <div class="semana-top">
@@ -412,12 +412,12 @@ function pasosFuerza(S, esc) {
   p.push({ k: 'prep', d: 5, e: MOVILIDAD, b: 'Movilidad' });
   p.push({ k: 'tiempo', d: MOVILIDAD.t, e: MOVILIDAD, b: 'Movilidad' });
   S.blindaje.forEach((e, i) => {
-    p.push({ k: 'descanso', d: 10, e, b: 'Blindaje' });
-    p.push({ k: 'tiempo', d: durT(e), e: Object.assign({ tip: 'Controlado y sin dolor: aquí cuidas la articulación.' }, e), b: 'Blindaje' });
+    p.push({ k: 'descanso', d: 10, e, b: 'Articulaciones' });
+    p.push({ k: 'tiempo', d: durT(e), e: Object.assign({ tip: 'Controlado y sin dolor: aquí cuidas la articulación.' }, e), b: 'Articulaciones' });
   });
   ACTIVACION.lista.forEach(e => {
-    p.push({ k: 'descanso', d: ACTIVACION.pausa, e, b: 'Activación' });
-    p.push({ k: 'tiempo', d: ACTIVACION.seg, e: Object.assign({ tip: ACTIVACION.tip }, e), b: 'Activación' });
+    p.push({ k: 'descanso', d: ACTIVACION.pausa, e, b: 'Calentamiento' });
+    p.push({ k: 'tiempo', d: ACTIVACION.seg, e: Object.assign({ tip: ACTIVACION.tip }, e), b: 'Calentamiento' });
   });
   for (let r = 0; r < S.series; r++) {
     ej.forEach((e, i) => {
@@ -439,8 +439,8 @@ function pasosMovilidad() {
   p.push({ k: 'tiempo', d: MOVILIDAD.t, e: MOVILIDAD, b: 'Movilidad' });
   for (let r = 0; r < 2; r++) {
     MOVILIDAD_DIA.forEach(e => {
-      p.push({ k: 'descanso', d: r === 0 && e === MOVILIDAD_DIA[0] ? 15 : 10, e, b: 'Movilidad y blindaje', r });
-      p.push({ k: 'tiempo', d: durT(e), e, b: 'Movilidad y blindaje', r, n: 2 });
+      p.push({ k: 'descanso', d: r === 0 && e === MOVILIDAD_DIA[0] ? 15 : 10, e, b: 'Movilidad', r });
+      p.push({ k: 'tiempo', d: durT(e), e, b: 'Movilidad', r, n: 2 });
     });
   }
   return { pasos: p, ejercicios: [] };
@@ -455,13 +455,12 @@ let eleccion = leer('complemento-escenario', 'A') === 'B' ? 'B' : 'A';
 function pintarMetodo() {
   const { i, antes } = semanaMetodo(), S = SEMANAS[i];
   $('metodo').innerHTML = `
-    <p class="metodo-tag t">${antes ? 'ARRANCA EL LUNES 14 DE DICIEMBRE · ' : ''}SEMANA ${i + 1} DE 4</p>
-    <h2 class="t">${S.lacre}<small>INTENCIÓN: ${S.entreno.toUpperCase()}</small></h2>
-    <p><b>${S.intencion}.</b> ${S.ejecucion.charAt(0).toUpperCase() + S.ejecucion.slice(1)}.</p>
+    <p class="metodo-tag t">${antes ? 'ARRANCA EL LUNES 14 DE DICIEMBRE · ' : ''}TU FUERZA DE ESTA SEMANA</p>
+    <h2 class="t">SEMANA ${i + 1}<small>DE 4</small></h2>
+    <p><b>Cómo se hace:</b> ${S.ejecucion.charAt(0).toUpperCase() + S.ejecucion.slice(1)}.</p>
     <p><b>Tu peso:</b> ${S.esfuerzo}</p>
     ${S.ojo ? `<p><b>Ojo:</b> ${S.ojo}</p>` : ''}
-    <div class="tira">${SEMANAS.map((x, n) => `<span class="${n === i ? 'hoy' : ''}">${x.lacre}</span>`).join('')}</div>
-    <p class="lema">La semana no cambia el patrón. Cambia la intención.</p>`;
+    <div class="tira">${SEMANAS.map((x, n) => `<span class="${n === i ? 'hoy' : ''}">${n + 1}</span>`).join('')}</div>`;
 }
 
 function pintarSemana() {
@@ -479,10 +478,10 @@ function pintarDias() {
   const S = SEMANAS[semanaMetodo().i];
   const F = pasosFuerza(S, eleccion);
   const fuerza = `<article class="dia">
-      <p class="dia-tag t">DÍA 1 · ${S.lacre}</p>
+      <p class="dia-tag t">DÍA 1 · SEMANA ${SEMANAS.indexOf(S) + 1}</p>
       <h3 class="t">Fuerza</h3>
-      <p class="dia-lead">Los patrones de esta semana en circuito: haces una serie de cada uno y vuelves a empezar.</p>
-      <div class="meta"><span>≈ ${minutos(F.pasos)} MIN</span><span>${S.series} VUELTAS</span><span>${S.trabajo.length} PATRONES</span></div>
+      <p class="dia-lead">Los ejercicios de esta semana en circuito: haces una serie de cada uno y vuelves a empezar.</p>
+      <div class="meta"><span>≈ ${minutos(F.pasos)} MIN</span><span>${S.series} VUELTAS</span><span>${S.trabajo.length} EJERCICIOS</span></div>
       <div class="seg" role="group" aria-label="Dónde entrenas">
         <button data-esc="A" aria-pressed="${eleccion === 'A'}">Casa</button>
         <button data-esc="B" aria-pressed="${eleccion === 'B'}">Gimnasio</button>
@@ -490,11 +489,11 @@ function pintarDias() {
       <p class="nota-dia">${eleccion === 'A' ? 'Solo cuerpo: una silla firme, una mochila o maleta y un tapete.' : 'Con mancuernas y un banco.'}</p>
       <p class="bloque">1 · MOVILIDAD</p>
       <ul class="lista"><li>${MOVILIDAD.n}<em>3 min</em></li></ul>
-      <p class="bloque">2 · BLINDAJE Y ACTIVACIÓN</p>
+      <p class="bloque">2 · ARTICULACIONES Y CALENTAMIENTO</p>
       <ul class="lista">${S.blindaje.map(e => `<li>${e.n}<em>${e.lados ? e.t + ' s por lado' : e.t + ' s'}</em></li>`).join('')}
         <li>${ACTIVACION.lista.map(e => e.n).join(', ')}<em>${ACTIVACION.seg} s c/u</em></li></ul>
       <p class="bloque">3 · TRABAJO PRINCIPAL · ${S.series} SERIES</p>
-      <ul class="lista">${F.ejercicios.map(e => `<li><span><small>${e.patron.toUpperCase()}</small>${e.n}</span><em>${repsDe(S, e)}</em></li>`).join('')}</ul>
+      <ul class="lista">${F.ejercicios.map(e => `<li><span><small>${ZONAS[e.patron].toUpperCase()}</small>${e.n}</span><em>${repsDe(S, e)}</em></li>`).join('')}</ul>
       <p class="bloque">4 · CARDIO</p>
       <ul class="lista"><li>${S.cardio.map(e => e.n).join(', ')}<em>${CARDIO.seg} s c/u</em></li></ul>
       <button class="btn" data-empezar="fuerza">EMPEZAR ▸</button>
@@ -559,7 +558,7 @@ function empezar(k) {
   G = { k, S, p: D.pasos, ej: D.ejercicios, i: 0, fin: 0, resta: 0, pausa: false, avisos: {} };
   G.total = G.p.reduce((a, x) => a + x.d, 0);
   $('gTit').textContent = k === 'fuerza'
-    ? 'FUERZA · ' + S.lacre + ' · ' + (eleccion === 'A' ? 'CASA' : 'GIMNASIO')
+    ? 'FUERZA · SEMANA ' + (SEMANAS.indexOf(S) + 1) + ' · ' + (eleccion === 'A' ? 'CASA' : 'GIMNASIO')
     : 'MOVILIDAD';
   pitido(660, 60); // desbloquea el audio en iOS con el toque
   mostrar('guia');
@@ -597,7 +596,7 @@ function pintarPaso() {
   $('sigEtq').hidden = !espera;
 
   let vuelta = '';
-  if (x.b === 'Trabajo principal') vuelta = (e.patron ? e.patron + ' · ' : '') + 'Serie ' + (x.r + 1) + ' de ' + S.series;
+  if (x.b === 'Trabajo principal') vuelta = (e.patron ? ZONAS[e.patron] + ' · ' : '') + 'Serie ' + (x.r + 1) + ' de ' + S.series;
   else if (x.n) vuelta = 'Vuelta ' + (x.r + 1) + ' de ' + x.n;
   else vuelta = 'Bloque: ' + x.b;
   $('vuelta').textContent = vuelta;
