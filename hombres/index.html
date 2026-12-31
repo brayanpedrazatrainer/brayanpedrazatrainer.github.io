@@ -641,8 +641,26 @@ const PUERTAS={
 let PIDE_ACTUAL=false;
 const ERR={datos:'Ese correo y esa contraseña no coinciden.',bloqueado:'Fueron muchos intentos seguidos. Espera 15 minutos y vuelve a probar.',pausado:'Tu acceso está en pausa. Escríbele a Brayan para retomarlo.',
  corta:'Ponle mínimo 8 caracteres.',larga:'Es muy larga, usa máximo 72 caracteres.',igual:'Escoge una distinta a la que ya tenías.'};
+/* Brayan entra a su entrenamiento con el mismo correo y contraseña del panel. Si no coinciden con los de su ficha, se
+   revisan como administrador y su ficha queda con esos mismos. La huella evita mandar a esa revisión el correo de alguien más. */
+const HUELLA='6a76053b4a36521d25a54112f8206d4680ea2dc0c55eea069730138e06b29485';
+const esBrayan=async c=>LOCAL?c==='admin@ejemplo.com':[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)))].map(b=>b.toString(16).padStart(2,'0')).join('')===HUELLA;
+async function comoBrayan(correo,k){
+  const manda=async(ruta,quien,a)=>{const r=await fetch(SB+ruta,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+quien,'Content-Type':'application/json'},body:JSON.stringify(a)}),t=await r.text();
+    if(r.status===400&&ruta.startsWith('/auth'))return null;if(!r.ok)throw new Error(t);return t?JSON.parse(t):{}};
+  let adm,fin;
+  if(LOCAL){if(!DEMO.entrarPanel(correo,k))return null;adm=DEMO.rpc;fin=()=>{}}
+  else{const s=await manda('/auth/v1/token?grant_type=password',KEY,{email:correo,password:k});if(!s||!s.access_token)return null;
+    adm=(fn,a)=>manda('/rest/v1/rpc/'+fn,s.access_token,a);fin=()=>manda('/auth/v1/logout?scope=local',s.access_token,{}).catch(()=>{})}
+  try{const l=await adm('hombres_admin_lista',{}),x=l.find(y=>y.correo===correo)||l.find(y=>y.nombre.trim()==='Brayan'&&!y.correo);if(!x)return null;
+    if(!x.correo){const g=await adm('hombres_admin_guardar',{p_codigo:x.codigo,p_nombre:x.nombre,p_correo:correo,p_ajustes:null});if(g.error)return null}
+    const{clave:tmp}=await adm('hombres_admin_clave',{p_codigo:x.codigo}),r=await rpc('hombres_entrar',{p_correo:correo,p_clave:tmp},true);if(r.error)return r;
+    await rpc('hombres_cambiar_clave',{p_token:r.token,p_actual:null,p_nueva:k},true);return r}
+  finally{fin()}}
 const F={
- entrar:async()=>{const r=await rpc('hombres_entrar',{p_correo:$('eCorreo').value,p_clave:$('eClave').value},true);if(r.error)return ERR[r.error];
+ entrar:async()=>{const correo=$('eCorreo').value.trim().toLowerCase(),k=$('eClave').value;let r=await rpc('hombres_entrar',{p_correo:correo,p_clave:k},true);
+  if((r.error==='datos'||r.error==='bloqueado')&&await esBrayan(correo))r=await comoBrayan(correo,k)||r;
+  if(r.error)return ERR[r.error];
   CTA={token:r.token,codigo:r.codigo,nombre:r.nombre,correo:r.correo};localStorage.setItem('gch-cuenta',JSON.stringify(CTA));localStorage.removeItem('gch-codigo');cargar();puerta=null;$('app').innerHTML='<p>Cargando tu entrenamiento…</p>';scrollTo(0,0);await sincronizar()},
  clave:async()=>{const r=await rpc('hombres_cambiar_clave',{p_actual:PIDE_ACTUAL?$('cActual').value:null,p_nueva:$('cNueva').value});
   if(r.error)return r.error==='datos'?'La contraseña que usas hoy no es esa.':ERR[r.error];const era=PIDE_ACTUAL;PIDE_ACTUAL=false;puerta=null;pintar();scrollTo(0,0);if(era)alert('Listo, tu contraseña quedó cambiada.')}};
