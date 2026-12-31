@@ -584,7 +584,7 @@ function prog(e,x){
   let paso=0,r=e.r,seg;
   if(cuerpo){paso=Math.max(0,Math.min(4,(E.paso||0)+mov));const m=2*Math.min(paso,2);
     if(m){r=String(e.r).replace(/\d+/g,n=>+n+m);seg=30+m*2.5}
-    if(paso===3)t+=' Baja en 3 segundos y haz una pausa.';if(paso===4)t='Ya le queda fácil. Con "Cambiar" pásalo a una versión más difícil, o ponle peso.'}
+    if(paso===3)t+=' Baja en 3 segundos y haz una pausa.';if(paso===4)t=tu('Ya te queda fácil. Dile a Brayan para pasarte a una versión más difícil.','Ya le queda fácil. Con "Cambiar" pásalo a una versión más difícil, o ponle peso.')}
   const de=q=>{if(!q)return null;if(g){const z=q>=20&&!conManc(e.n)?2.5:.5;return ayuda(e.n)<0?Math.ceil(q*1.1/z)*z:Math.max(z,Math.floor(q*.9/z)*z)}const v=mov&&!cuerpo?q+mov*ayuda(e.n)*salto(e.n,e.pat,mov<0?q-.1:q):q;return Math.max(0,Math.round(v*2)/2)||null};
   return{e:E,reg:a.r,mov,t,paso,cuerpo,r,seg,kg:j=>de((S[j]||S.at(-1)).kg),max:de(k)}}
 /* compara un ejercicio hecho con la vez anterior: d = 1 subió, 0 igual, -1 bajó */
@@ -736,7 +736,7 @@ function vEntreno(){
 
    ${D&&D.edita?`<p class="hecho">✓ Entreno registrado. ${D.con&&!VER?D.auto?'Lo registró Brayan.':'Tu nota está sin guardar.':D.auto?'Puedes corregir lo que quieras y guardar los cambios.':'Tienes cambios sin guardar.'}</p>`:''}${otros.length?`<p class="mute">Ese día también: ${otros.map(nombreDe).join(', ')}.</p>`:''}
    <div><label for="fSes" class="mute">${lejos?`<b class="t oroT">${nomSem(w.sem)}</b>, arranca el ${fmt(P.aj.inicio)}`:VER?`<b class="t oroT">${S.n}</b>, semana ${w.sem+1} de 4`:`<b class="t oroT">Semana ${w.sem+1}</b> de 4`}</label><select id="fSes" data-c="sesion">${num?'':'<option value="">Semana completa, escoge si quieres repetir</option>'}${plan.map(s=>`<option value="${s.num}" ${s.num===num?'selected':''}>${s.num}. ${s.tipo==='R'?'Recuperación activa':zonas(s.pat)}${reg.filter(r=>r.num===s.num).slice(0,1).map(r=>' ✓ '+quien(r)).join('')}</option>`).join('')}</select></div>
-   ${D&&(VER||!D.con)?`${seg('lugar',Object.entries(LUGAR),D.esc)}`:''}</section>`;
+   ${D?VER?seg('lugar',Object.entries(LUGAR),D.esc):`<p class="mute">Lugar: ${LUGAR[D.esc].toLowerCase()}.</p>`:''}</section>`;
   if(!D){
     out+=`<section class="card"><h2>${ahora?'Recuperación activa':'Semana completa'}</h2><p class="mute">${ahora?'De 20 a 30 minutos, dos vueltas, sin subir las pulsaciones. Cierra con caminata suave y respiración.':'Ya está todo lo de esta semana. Para moverse sirve la recuperación activa.'} Para hacer fuerza, escoge otra sesión arriba.</p>${guiada(RECUP)}<button class="btn" data-a="recup" data-v="${ahora?ahora.num:''}">Marcar recuperación hecha</button></section>`;
     return out+vSemana(w,S,plan,reg,lejos)+vMasCardio()}
@@ -758,10 +758,10 @@ function vEntreno(){
     ${t&&k<e.series.length?`<button class="mini" data-a="ronda" data-v="${i}">▶ Cronómetro de la serie ${e.series.findIndex(s=>!s.ok)+1}</button>`:''}
     ${k?`<div><p class="lab">${tu('¿Cómo te quedó?','¿Cómo le quedó?')}</p><div class="seg">${[1,2,3].map(x=>`<button data-a="esf" data-v="${x}" data-j="${i}" aria-pressed="${e.esf===x}">${ESF[x]}</button>`).join('')}</div></div>`:''}
     <p class="dim">${h(e.como)}. Descanso de ${v.t}.</p>
-    <div class="minis"><button class="mini" data-a="masSerie" data-v="${i}">+ Serie</button>${e.series.length>1?`<button class="mini" data-a="menosSerie" data-v="${i}">− Serie</button>`:''}<button class="mini" data-a="cambiar" data-v="${i}">Cambiar</button><button class="mini" data-a="quitarEj" data-v="${i}">Quitar</button>${k?'':`<button class="mini" data-a="tiempo" data-v="${i}">${t?'Medir por repeticiones':'Medir por tiempo'}</button>`}${video(e.n)}</div>
+    ${VER||video(e.n)?`<div class="minis">${VER?`<button class="mini" data-a="masSerie" data-v="${i}">+ Serie</button>${e.series.length>1?`<button class="mini" data-a="menosSerie" data-v="${i}">− Serie</button>`:''}<button class="mini" data-a="cambiar" data-v="${i}">Cambiar</button><button class="mini" data-a="quitarEj" data-v="${i}">Quitar</button>${k?'':`<button class="mini" data-a="tiempo" data-v="${i}">${t?'Medir por repeticiones':'Medir por tiempo'}</button>`}`:''}${video(e.n)}</div>`:''}
     ${D.cambia===i?`<div><label for="cb${i}">¿Por cuál lo cambias?</label><select id="cb${i}" data-c="cambio" data-i="${i}"><option value="">Escoge</option>${Object.entries(LUGAR).map(([k,l])=>`<optgroup label="${l}">${[...new Set(['p','p2','s'].map(z=>M.ejercicios[e.pat][S.id][k][z]).filter(Boolean))].map(n=>`<option>${h(n)}</option>`).join('')}</optgroup>`).join('')}<option value="*">Escribir otro</option></select></div>`:''}
     ${marco(e.n)}${videoEn===e.n&&NOTAS[e.n]?`<p class="dim">${NOTAS[e.n]}</p>`:''}</section>`});
-  out+=D.agrega?`<section class="card"><h2>Agregar ejercicio</h2><div><label for="fPat">${tu('Zona del cuerpo','Patrón')}</label><select id="fPat" data-c="agPat">${PATRONES.map(p=>`<option value="${p}" ${p===D.agrega?'selected':''}>${zona(p)}</option>`).join('')}</select></div>
+  if(VER)out+=D.agrega?`<section class="card"><h2>Agregar ejercicio</h2><div><label for="fPat">${tu('Zona del cuerpo','Patrón')}</label><select id="fPat" data-c="agPat">${PATRONES.map(p=>`<option value="${p}" ${p===D.agrega?'selected':''}>${zona(p)}</option>`).join('')}</select></div>
     <p class="lab">${tu('Los que van bien esta semana','De tu método para esta semana')}</p>${[...new Set(['p','p2','s'].map(z=>M.ejercicios[D.agrega][S.id][D.esc][z]).filter(Boolean))].map(n=>`<button class="btn sec" data-a="agregarEj" data-v="${h(n)}">${h(n)}</button>`).join('')}
     <div><label for="fOtroEj">Otro ejercicio</label><input id="fOtroEj" maxlength="80" placeholder="Escribe el nombre"></div><button class="btn" data-a="agregarEj" data-v="">Agregar el que escribí</button><button class="link" data-a="agregar">Cancelar</button></section>`
    :`<button class="btn sec mas" data-a="agregar">+ Agregar ejercicio</button>`;
@@ -791,7 +791,7 @@ function vPlan(){
   return SEMANAS.map((S,i)=>{const n=base+i,reg=deSemana(n),v=S.niv[P.aj.nivel];
    return`<section class="card ${i===w.sem?'oro':''}"><p class="marca t">${VER?`SEMANA ${i+1}, `:''}DESDE EL ${fmt(mas(P.aj.inicio,n*7)).toUpperCase()}</p><h2>${VER?S.n+': '+S.ent:'Semana '+(i+1)}</h2><p class="mute">${VER?S.int+' ':''}${v.s} series de ${v.r} repeticiones, descanso de ${v.t}.${S.dos?VER?` El segundo ejercicio de cada patrón va con ${S.dos[P.aj.nivel].s} series.`:` Algunos ejercicios van con ${S.dos[P.aj.nivel].s} series.`:''}${VER?'':' '+S.esf}</p>
    ${planDe(i,P.aj.dias).map(s=>`<details class="dia" data-k="p${i}-${s.num}"><summary>${s.num}. ${s.tipo==='R'?'Recuperación activa':zonas(s.pat)}${reg.filter(r=>r.num===s.num).slice(0,1).map(r=>` <em>✓ ${fmt(r.fecha)}, ${quien(r)}</em>`).join('')}</summary><ul class="lista">${s.tipo==='R'?RECUP.map(([a,b])=>`<li><span>${a}</span><em>${b}</em></li>`).join(''):ejerciciosDe(i,s.pat,P.aj.esc).map(e=>{const p=prog(e,{...FIN,sem:i,esc:P.aj.esc});return`<li><span><small>${zona(e.pat).toUpperCase()}</small>${e.n}</span><em>${e.s} × ${metaE(p&&p.paso?{...e,r:p.r,seg:p.seg}:e).replace(' repeticiones','')}${p&&p.max?`<br><b class="sube">${kgT(p.max)} kg</b>`:''}</em></li>`}).join('')}</ul></details>`).join('')}</section>`}).join('')+
-   `<button class="btn sec" data-a="editarAj">${tu('Cambiar días o lugar','Cambiar días, nivel, lugar o peso corporal')}</button>`+(VER?'':vCuenta())}
+   (VER?'<button class="btn sec" data-a="editarAj">Cambiar días, nivel, lugar o peso corporal</button>':'<p class="dim">Si necesitas cambiar los días, el lugar o un ejercicio, dile a Brayan.</p>'+vCuenta())}
 
 /* ---------- progreso ---------- */
 /* barras de 12 semanas. valor(n) = dato de la semana n, tip(n,v) = detalle al tocar, meta = línea punteada o 0 */
@@ -887,11 +887,13 @@ const A={
  corregir:v=>{const r=R.find(x=>x.id===v);if(D&&!D.auto&&D.id!==v)return alert('Primero termina o descarta el entreno que está abierto.');vista='hoy';scrollTo(0,0);if(r.tipo==='C'){C={...r};return}D=JSON.parse(JSON.stringify(r));D.edita=true;guardaD()},
  borrar:v=>{if(!confirm('¿Borrar este entreno de tu bitácora? No se puede recuperar.'))return;if(D&&D.id===v){D=null;guardaD()}R=R.filter(x=>x.id!==v);poner('-reg',R);encolar('hombres_registro_borrar',{p_id:v})}
 };
+/* el hombre solo registra: pesos, repeticiones, cardio y notas. El plan y los ejercicios los cambia Brayan en el panel */
+const SOLO_PANEL=['lugar','editarAj','guardarAj','aDias','aNivel','aEsc','subeNivel','agregar','agregarEj','quitarEj','cambiar','masSerie','menosSerie','tiempo'];
 /* deja listas las casillas con el peso que toca según la progresión */
 function armar(e){const p=prog(e,D);return{...e,...(p&&p.paso?{paso:p.paso,r:p.r,seg:p.seg}:{}),...(p&&p.e.tiempo!=null?{tiempo:p.e.tiempo}:{}),...(p&&new Set(p.e.series.filter(s=>s.ok).map(s=>s.kg)).size>1?{varia:true}:{}),esf:null,series:Array.from({length:e.s},(_,j)=>({kg:p?p.kg(j):null,reps:null,ok:false}))}}
 $('app').addEventListener('click',ev=>{
   const g=ev.target.closest('[data-tip]');if(g){const p=g.closest('.card').querySelector('.tip');p.textContent=g.dataset.tip;p.classList.remove('dim');return}
-  const b=ev.target.closest('[data-a]');if(!b)return;A[b.dataset.a](b.dataset.v,b.dataset.j);pintar()});
+  const b=ev.target.closest('[data-a]');if(!b||(!VER&&SOLO_PANEL.includes(b.dataset.a)))return;A[b.dataset.a](b.dataset.v,b.dataset.j);pintar()});
 $('app').addEventListener('mouseover',ev=>{const g=ev.target.closest('[data-tip]');if(g){const p=g.closest('.card').querySelector('.tip');p.textContent=g.dataset.tip;p.classList.remove('dim')}});
 $('app').addEventListener('input',ev=>{const x=ev.target,c=x.dataset.c,s=D&&x.dataset.j!=null&&D.ej[x.dataset.i].series[x.dataset.j];
   if(c==='kg'){const k=num(x.value);s.kg=k==null?null:Math.min(k,999)}
