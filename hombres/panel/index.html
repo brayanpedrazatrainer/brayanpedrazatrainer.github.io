@@ -88,12 +88,14 @@ const de=c=>L.find(x=>x.codigo===c);
 /* ---------- resumen de cada uno ---------- */
 function resumen(x){
   /* sin fecha de arranque = nadie ha abierto su plan todavía */
-  const ent=x.registros.filter(r=>r.tipo!=='C'),u=ent.length?dias(ent.at(-1).fecha):null,a=x.ajustes?.inicio?x.ajustes:null;
+  const ent=x.registros.filter(r=>r.tipo!=='C'||r.num),u=ent.length?dias(ent.at(-1).fecha):null,a=x.ajustes?.inicio?x.ajustes:null;
   const n=a?Math.floor(dias(a.inicio)/7):null;
-  const hechas=a?new Set(ent.filter(r=>r.n===Math.max(0,n)&&r.num).map(r=>r.num)).size:0;
+  /* camino al 10K: las 10 semanas que terminan en la de la carrera (arrancan dos semanas después de a.inicio) llevan 6 días (5 la última), sin contar el descanso */
+  const k=a?.meta==='10k'?n-2:-1,en10=k>=0&&k<=9;
+  const lun=(new Date().getDay()+6)%7,hechas=a?new Set(ent.filter(r=>r.num&&dias(r.fecha)<=lun&&dias(r.fecha)>=0&&!(en10&&r.tipo==='R')).map(r=>r.num)).size:0;
   /* 20 sesiones de fuerza en 60 días: hora de revisar si pasa a intermedio */
   const revisar=a&&a.nivel===1&&ent.filter(r=>r.tipo==='S'&&dias(r.fecha)<=60).length>=20;
-  return{u,n,hechas,revisar,semana:a?SEM[Math.max(0,n)%4]:'Sin empezar',esta:ent.some(r=>dias(r.fecha)<=(new Date().getDay()+6)%7),
+  return{u,n,hechas,k:en10?k:-1,meta:en10?k===9?5:6:a?.dias,revisar,semana:a?SEM[Math.max(0,n)%4]:'Sin empezar',esta:ent.some(r=>dias(r.fecha)<=(new Date().getDay()+6)%7),
     quieto:x.estado==='activo'&&a&&n>=0&&(u===null?dias(a.inicio)>=7:u>=7)}}
 const hace=u=>u===null?'Todavía no registra entrenos':u<=0?'Entrenó hoy':u===1?'Entrenó ayer':`Último entreno hace ${u} días`;
 const CLAVE={sin:'Todavía no tiene acceso.',temporal:'Tiene la contraseña temporal, no ha puesto la suya.',propia:'Ya entra con su propia contraseña.'};
@@ -115,7 +117,7 @@ const V={
   `<div class="tiles"><div class="tile"><b>${act.length}</b><span>activos</span></div><div class="tile"><b>${r.filter(x=>x.esta).length}</b><span>entrenaron esta semana</span></div><div class="tile"><b>${r.filter(x=>x.quieto).length}</b><span>sin entrenar hace 7 días o más</span></div></div>
   <button class="btn" data-a="nuevo">Agregar hombre</button>
 
-  <div class="lista">${L.map(x=>{const s=resumen(x),p=x.estado==='pausado';return`<button class="hombre ${p?'pausa':''}" data-a="entrenar" data-v="${x.codigo}"><b>${h(x.nombre)}</b><span class="sem">${p?'En pausa':s.semana}</span><span class="dim">${abierto(x.codigo)?'<span class="ojo">Entreno abierto.</span> ':''}${s.quieto?`<span class="ojo">${hace(s.u)}</span>`:hace(s.u)}${!p&&x.ajustes?.inicio?`, lleva ${s.hechas} de ${x.ajustes.dias} esta semana`:''}${!p&&s.revisar?'. <span class="ojo">Revisa si pasa a intermedio, está en Progreso.</span>':''}</span><span class="abre">${abierto(x.codigo)?'Seguir su entreno':'Registrar entreno'}</span></button>`}).join('')||'<p class="mute">Todavía no hay nadie.</p>'}</div>`},
+  <div class="lista">${L.map(x=>{const s=resumen(x),p=x.estado==='pausado';return`<button class="hombre ${p?'pausa':''}" data-a="entrenar" data-v="${x.codigo}"><b>${h(x.nombre)}</b><span class="sem">${p?'En pausa':s.semana}</span><span class="dim">${abierto(x.codigo)?'<span class="ojo">Entreno abierto.</span> ':''}${s.quieto?`<span class="ojo">${hace(s.u)}</span>`:hace(s.u)}${!p&&x.ajustes?.inicio?`, lleva ${s.hechas} de ${s.meta} esta semana${s.k>=0?`. Semana ${s.k+1} de 10 para su 10K`:''}`:''}${!p&&s.revisar?'. <span class="ojo">Revisa si pasa a intermedio, está en Progreso.</span>':''}</span><span class="abre">${abierto(x.codigo)?'Seguir su entreno':'Registrar entreno'}</span></button>`}).join('')||'<p class="mute">Todavía no hay nadie.</p>'}</div>`},
  nuevo:()=>`<button class="link" data-a="volver">Volver a la lista</button>${cab('Agregar hombre')}<section class="card"><p class="mute">Con el nombre ya puedes registrarle entrenos. Si pones su correo, te sale un mensaje con su acceso para que se lo mandes. No queda en la lista de clientas ni en la app de ellas.</p>${ficha({},'Agregar')}</section>`,
  ver:()=>{const x=de(sel),p=x.estado==='pausado';
   return`<button class="link" data-a="volver">Volver a la lista</button>${cab(h(x.nombre))}
