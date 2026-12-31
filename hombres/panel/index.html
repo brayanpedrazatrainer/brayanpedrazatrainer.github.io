@@ -123,7 +123,7 @@ const V={
   ${acceso?`<section class="card oro"><h2>Mándale su acceso</h2><p class="mute">Cópialo ahora: por seguridad, esta contraseña no se puede volver a ver.</p><pre id="msj">${h(mensaje(acceso))}</pre><button class="btn" data-a="copiar">Copiar mensaje</button></section>`:''}
   <section class="card"><p>${p?'<b>Su acceso está en pausa.</b> No puede entrar, y sus entrenos siguen guardados.':hace(resumen(x).u)+'.'}</p><p class="dim">${x.correo?h(x.correo)+'. ':''}${CLAVE[x.clave]}</p>
   <div class="fila"><button class="link" data-a="clave">${x.clave==='sin'?'Darle acceso':'Darle una contraseña temporal nueva'}</button><button class="link" data-a="pausar">${p?'Reactivar acceso':'Pausar acceso'}</button><button class="link" data-a="editar">Cambiar nombre o correo</button></div></section>`},
- editar:()=>`<button class="link" data-a="ver" data-v="${sel}">Volver</button>${cab('Cambiar datos')}<section class="card"><p class="mute">Si cambias el correo, desde ese momento entra con el nuevo. Su contraseña y sus entrenos siguen iguales.</p>${ficha(de(sel),'Guardar')}</section>`};
+ editar:()=>`<button class="link" data-a="ver" data-v="${sel}">Volver</button>${cab('Cambiar datos')}<section class="card"><p class="mute">${de(sel).clave==='sin'?'Todavía no tiene acceso. Pon su correo y al guardar te sale su contraseña temporal. La contraseña de este panel no sirve para entrar allá.':'Si cambias el correo, desde ese momento entra con el nuevo. Su contraseña y sus entrenos siguen iguales.'}</p>${ficha(de(sel),de(sel).clave==='sin'?'Guardar y darle acceso':'Guardar')}</section>`};
 const pintar=()=>{$('app').innerHTML=V[vista]()};
 
 /* ---------- entrenar: la bitácora de cada uno en su marco ---------- */
@@ -156,7 +156,7 @@ const A={
   [...$('marcos').children].forEach(x=>{x.hidden=x!==f});$('taller').hidden=false;document.body.style.overflow='hidden';barra()},
  salir:()=>{const falta=L.some(x=>abierto(x.codigo)||(guardado(x.codigo,'-cola')||'[]')!=='[]');
   if(falta&&!confirm('Hay entrenos en este celular que no se han terminado o no se han subido. Si sales, se pierden. ¿Salir de todos modos?'))return;return cerrar(true)},
- clave:async()=>{const x=de(sel);if(!x.correo){alert('Primero ponle su correo, con ese va a entrar.');return ir('editar')}
+ clave:async()=>{const x=de(sel);if(!x.correo)return ir('editar');
   if(x.clave!=='sin'&&!confirm(`¿Darle a ${x.nombre} una contraseña nueva? La que tiene deja de servir y se cierra en sus celulares.`))return;
   const r=await rpc('hombres_admin_clave',{p_codigo:sel});acceso={...x,clave:r.clave};await traer();ir('ver')},
  pausar:async()=>{const x=de(sel),p=x.estado==='activo';if(p&&!confirm(`¿Pausar el acceso de ${x.nombre}? No va a poder entrar hasta que lo reactives.`))return;
@@ -170,8 +170,11 @@ const F={
   else{const{error}=await sb.auth.signInWithPassword({email:c,password:k});if(error)return error.status===400?'Correo o contraseña incorrectos.':'No se pudo conectar. Vuelve a intentarlo.'}
   try{await traer()}catch(e){if(/sin_permiso/.test(e.message)){await cerrar();setTimeout(()=>$('app').querySelector('.error').textContent='Esa cuenta no es de administrador.');return}throw e}
   ir('lista',null)},
- guardar:async()=>{const nuevo=vista==='nuevo',a={p_codigo:nuevo?null:sel,p_nombre:$('nNom').value,p_correo:$('nCor').value,p_ajustes:nuevo?{dias:+$('nDia').value,nivel:+$('nNiv').value,esc:$('nLug').value,peso:(k=>k>=30&&k<=300?k:null)(parseFloat($('nPeso').value.replace(',','.')))}:null},r=await rpc('hombres_admin_guardar',a);
-  if(r.error)return ERR[r.error];await traer();acceso=nuevo&&r.clave?{...de(r.codigo),clave:r.clave}:null;ir('ver',r.codigo)}
+ guardar:async()=>{const nuevo=vista==='nuevo',a={p_codigo:nuevo?null:sel,p_nombre:$('nNom').value,p_correo:$('nCor').value,p_ajustes:nuevo?{dias:+$('nDia').value,nivel:+$('nNiv').value,esc:$('nLug').value,peso:(k=>k>=30&&k<=300?k:null)(parseFloat($('nPeso').value.replace(',','.')))}:null},sin=!nuevo&&de(sel).clave==='sin',r=await rpc('hombres_admin_guardar',a);
+  if(r.error)return ERR[r.error];
+  /* si no tenía acceso, al ponerle el correo le sale de una vez la contraseña temporal */
+  const clave=nuevo?r.clave:sin&&a.p_correo.trim()?(await rpc('hombres_admin_clave',{p_codigo:sel})).clave:null;
+  await traer();acceso=clave?{...de(r.codigo),clave}:null;ir('ver',r.codigo)}
 };
 const fallo=e=>/sin_permiso|JWT/.test(e.message)?(cerrar(),'Tu sesión se cerró. Vuelve a entrar.'):'No se pudo conectar. Revisa tu internet y vuelve a intentarlo.';
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.v,b)}catch(e){alert(fallo(e))}b.disabled=false});
