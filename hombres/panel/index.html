@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de hombres, Gym Cíclico</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0D0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0D0C;--panel:#181614;--deep:#121110;--line:#3A332A;--gold:#B8963E;--gold-hi:#E8CC7F;--rest:#6FA3A8;--ink:#F4EFE8;--mute:#C9BFB3;--dim:#A0968A;
+--title:'Anton SC','Anton','Impact','Arial Narrow',sans-serif;--body:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.4}
+[hidden]{display:none!important}
+h1,h2,p,ul{margin:0}ul{list-style:none;padding:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.t,h1,h2{font-family:var(--title);font-weight:400;letter-spacing:.5px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 80px;display:flex;flex-direction:column;gap:16px}
+.marca{font-size:14px;letter-spacing:3px;color:var(--gold)}
+h1{font-size:40px;line-height:1}h2{font-size:24px}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.oro{border-color:var(--gold);background:radial-gradient(120% 90% at 50% 0,#2A2116,var(--deep) 75%)}
+.puerta{margin-top:8vh;padding:24px 18px}
+form{display:flex;flex-direction:column;gap:14px}
+.mute{color:var(--mute)}.dim{color:var(--dim);font-size:16px}
+.btn{width:100%;min-height:54px;border:0;border-radius:6px;background:var(--gold);color:var(--bg);font-family:var(--title);font-size:22px;letter-spacing:1px}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink);font-family:var(--body);font-size:18px;font-weight:600;letter-spacing:0}
+.btn:disabled{opacity:.6}
+.link{border:0;background:none;color:var(--gold-hi);text-decoration:underline;padding:8px 0;text-align:left;font-weight:600}
+.fila{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+label{font-weight:600;display:block}
+input,select{font:inherit;font-size:20px;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:5px;padding:12px;width:100%;min-width:0}
+.error{color:#F0A08E}.error:empty{display:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.tile b{font-family:var(--title);font-weight:400;font-size:32px;line-height:1.1;display:block}.tile span{font-size:15px;color:var(--mute);display:block;line-height:1.2}
+.hombre{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.hombre:hover{border-color:var(--gold)}
+.hombre b{font-size:21px;overflow-wrap:anywhere}.hombre .sem{font-family:var(--title);color:var(--gold-hi);font-size:20px}
+.hombre .dim{grid-column:1/-1}.hombre.pausa b,.hombre.pausa .sem{color:var(--dim)}
+.abre{grid-column:1/-1;margin-top:8px;background:var(--gold);color:var(--bg);border-radius:5px;padding:10px;text-align:center;font-weight:700}.pausa .abre{display:none}
+.ojo{color:var(--rest);font-weight:600}
+.lista{display:flex;flex-direction:column;gap:8px}
+pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);border:1px solid var(--line);border-radius:5px;padding:12px}
+#taller{position:fixed;inset:0;height:100dvh;background:var(--bg);display:flex;flex-direction:column;z-index:3}
+#barra{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px;border-bottom:1px solid var(--gold);background:var(--panel)}
+#barra b{flex:1;min-width:0;font-family:var(--title);font-weight:400;font-size:24px;overflow-wrap:anywhere;text-align:center}
+#barra .otros{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.chip{flex:none;border:1px solid var(--rest);background:none;color:var(--rest);border-radius:5px;padding:8px 12px;font-weight:600}
+#marcos{flex:1;min-height:0;position:relative}
+#marcos iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p>Cargando…</p></main>
+<div id="taller" hidden><div id="barra"></div><div id="marcos"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>/* solo en el computador de pruebas */if(["localhost","127.0.0.1"].includes(location.hostname))document.write("<script src=/demo-hombres.js><\/script>")</script>
+<script>
+/* =====================================================================
+   PANEL DE HOMBRES, solo para Brayan. No tiene nada de las clientas: solo
+   llama funciones hombres_admin_* (app/supabase/hombres_ingreso_2026-12-29.sql),
+   que revisan en la base que quien entra sea el administrador.
+   Al tocar a un hombre se abre su misma bitácora (?ver=CODIGO) y Brayan registra por él. Cada una queda abierta
+   en su propio marco, así puede ir saltando entre varios que entrenan a la vez.
+   ===================================================================== */
+const SB='https://brqojlcdtzmqfurztbnm.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJycW9qbGNkdHptcWZ1cnp0Ym5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODU0MzgsImV4cCI6MjA5NzA2MTQzOH0.488ohWs2e33EWQ_J_OFfH7GIypItGKBN7GoR6_ymS_4';
+const LOCAL=['localhost','127.0.0.1'].includes(location.hostname);
+const sb=LOCAL?null:supabase.createClient(SB,KEY,{auth:{storageKey:'gch-panel'}});
+const ENLACE='https://brayanpedrazatrainer.com/hombres/',SEM=['Forjar','Conquistar','Sostener','Blindar'];
+const $=id=>document.getElementById(id);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dias=s=>Math.round((new Date().setHours(0,0,0,0)-parse(s))/864e5);
+let L=[],vista='cargando',sel=null,acceso=null; /* acceso = {nombre,correo,clave} recién creado, se ve una sola vez */
+
+async function rpc(fn,a){
+  if(LOCAL)return DEMO.rpc(fn,a||{});
+  const{data,error}=await sb.rpc(fn,a);if(error)throw new Error(error.message);return data}
+const de=c=>L.find(x=>x.codigo===c);
+
+/* ---------- resumen de cada uno ---------- */
+function resumen(x){
+  /* sin fecha de arranque = nadie ha abierto su plan todavía */
+  const ent=x.registros.filter(r=>r.tipo!=='C'),u=ent.length?dias(ent.at(-1).fecha):null,a=x.ajustes?.inicio?x.ajustes:null;
+  const n=a?Math.floor(dias(a.inicio)/7):null;
+  const hechas=a?new Set(ent.filter(r=>r.n===Math.max(0,n)&&r.num).map(r=>r.num)).size:0;
+  /* 20 sesiones de fuerza en 60 días: hora de revisar si pasa a intermedio */
+  const revisar=a&&a.nivel===1&&ent.filter(r=>r.tipo==='S'&&dias(r.fecha)<=60).length>=20;
+  return{u,n,hechas,revisar,semana:a?SEM[Math.max(0,n)%4]:'Sin empezar',esta:ent.some(r=>dias(r.fecha)<=(new Date().getDay()+6)%7),
+    quieto:x.estado==='activo'&&a&&n>=0&&(u===null?dias(a.inicio)>=7:u>=7)}}
+const hace=u=>u===null?'Todavía no registra entrenos':u<=0?'Entrenó hoy':u===1?'Entrenó ayer':`Último entreno hace ${u} días`;
+const CLAVE={sin:'Todavía no tiene acceso.',temporal:'Tiene la contraseña temporal, no ha puesto la suya.',propia:'Ya entra con su propia contraseña.'};
+const PLAN=[['nDia','Días por semana',[[3,'3'],[4,'4'],[5,'5']],4],['nNiv','Nivel',[[1,'Iniciante: menos de 6 meses, o vuelve tras una pausa larga'],[2,'Intermedio: de 6 meses a 2 años, buena técnica'],[3,'Avanzado: más de 2 años, técnica firme con peso alto']],1],['nLug','Dónde entrena',[['C','Gimnasio'],['B','Mancuernas'],['A','Solo cuerpo']],'C']];
+
+/* ---------- pantallas ---------- */
+const cab=(t,b)=>`<header class="cab"><div><p class="marca t">PANEL DE HOMBRES</p><h1>${t}</h1></div>${b||''}</header>`;
+const ficha=(x,boton)=>`<form data-f="guardar"><div><label for="nNom">Nombre</label><input id="nNom" maxlength="80" autocomplete="off" required value="${h(x.nombre)}"></div>
+  <div><label for="nCor">Correo${x.clave&&x.clave!=='sin'?'':', opcional'}</label><input id="nCor" type="email" inputmode="email" autocapitalize="none" autocomplete="off" value="${h(x.correo)}"></div>
+  ${x.codigo?'':PLAN.map(([id,t,ops,def])=>`<div><label for="${id}">${t}</label><select id="${id}">${ops.map(([v,n])=>`<option value="${v}"${v===def?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')+'<div><label for="nPeso">Peso corporal en kg, opcional</label><input id="nPeso" inputmode="decimal" autocomplete="off"></div>'}<p class="error" role="alert"></p><button class="btn">${boton}</button></form>`;
+const mensaje=a=>`Hola, ${a.nombre}. Ya tienes tu entrenamiento de Gym Cíclico.\n\nEntra aquí: ${ENLACE}\nTu correo: ${a.correo}\nTu contraseña temporal: ${a.clave}\n\nLa primera vez pones tu propia contraseña y de una te sale lo que te toca hoy.`;
+const V={
+ cargando:()=>'<p>Cargando…</p>',
+ entrar:()=>`<section class="card oro puerta"><p class="marca t">GYM CÍCLICO</p><h1>Panel de hombres</h1><p class="mute">Solo para Brayan, con el correo y la contraseña de administrador.</p>
+  <form data-f="entrar"><div><label for="eCor">Correo</label><input id="eCor" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></div>
+  <div><label for="eCla">Contraseña</label><input id="eCla" type="password" autocomplete="current-password" required></div><p class="error" role="alert"></p><button class="btn">Entrar</button></form></section>`,
+ lista:()=>{const act=L.filter(x=>x.estado==='activo'),r=act.map(resumen);
+  return cab('Hombres','<button class="link" data-a="salir">Salir</button>')+
+  `<div class="tiles"><div class="tile"><b>${act.length}</b><span>activos</span></div><div class="tile"><b>${r.filter(x=>x.esta).length}</b><span>entrenaron esta semana</span></div><div class="tile"><b>${r.filter(x=>x.quieto).length}</b><span>sin entrenar hace 7 días o más</span></div></div>
+  <button class="btn" data-a="nuevo">Agregar hombre</button>
+
+  <div class="lista">${L.map(x=>{const s=resumen(x),p=x.estado==='pausado';return`<button class="hombre ${p?'pausa':''}" data-a="entrenar" data-v="${x.codigo}"><b>${h(x.nombre)}</b><span class="sem">${p?'En pausa':s.semana}</span><span class="dim">${abierto(x.codigo)?'<span class="ojo">Entreno abierto.</span> ':''}${s.quieto?`<span class="ojo">${hace(s.u)}</span>`:hace(s.u)}${!p&&x.ajustes?.inicio?`, lleva ${s.hechas} de ${x.ajustes.dias} esta semana`:''}${!p&&s.revisar?'. <span class="ojo">Revisa si pasa a intermedio, está en Progreso.</span>':''}</span><span class="abre">${abierto(x.codigo)?'Seguir su entreno':'Registrar entreno'}</span></button>`}).join('')||'<p class="mute">Todavía no hay nadie.</p>'}</div>`},
+ nuevo:()=>`<button class="link" data-a="volver">Volver a la lista</button>${cab('Agregar hombre')}<section class="card"><p class="mute">Con el nombre ya puedes registrarle entrenos. Si pones su correo, te sale un mensaje con su acceso para que se lo mandes. No queda en la lista de clientas ni en la app de ellas.</p>${ficha({},'Agregar')}</section>`,
+ ver:()=>{const x=de(sel),p=x.estado==='pausado';
+  return`<button class="link" data-a="volver">Volver a la lista</button>${cab(h(x.nombre))}
+  <button class="btn" data-a="entrenar" data-v="${x.codigo}">Registrar entreno</button>
+  ${acceso?`<section class="card oro"><h2>Mándale su acceso</h2><p class="mute">Cópialo ahora: por seguridad, esta contraseña no se puede volver a ver.</p><pre id="msj">${h(mensaje(acceso))}</pre><button class="btn" data-a="copiar">Copiar mensaje</button></section>`:''}
+  <section class="card"><p>${p?'<b>Su acceso está en pausa.</b> No puede entrar, y sus entrenos siguen guardados.':hace(resumen(x).u)+'.'}</p><p class="dim">${x.correo?h(x.correo)+'. ':''}${CLAVE[x.clave]}</p>
+  <div class="fila"><button class="link" data-a="clave">${x.clave==='sin'?'Darle acceso':'Darle una contraseña temporal nueva'}</button><button class="link" data-a="pausar">${p?'Reactivar acceso':'Pausar acceso'}</button><button class="link" data-a="editar">Cambiar nombre o correo</button></div></section>`},
+ editar:()=>`<button class="link" data-a="ver" data-v="${sel}">Volver</button>${cab('Cambiar datos')}<section class="card"><p class="mute">Si cambias el correo, desde ese momento entra con el nuevo. Su contraseña y sus entrenos siguen iguales.</p>${ficha(de(sel),'Guardar')}</section>`};
+const pintar=()=>{$('app').innerHTML=V[vista]()};
+
+/* ---------- entrenar: la bitácora de cada uno en su marco ---------- */
+const guardado=(c,k)=>localStorage.getItem('gchp-'+c+k);
+const abierto=c=>(guardado(c,'-borrador')||'null')!=='null';
+let actual=null;
+const marcoDe=c=>[...$('marcos').children].find(f=>f.dataset.c===c);
+function barra(){const otros=L.filter(x=>x.codigo!==actual&&abierto(x.codigo));
+  $('barra').innerHTML=`<button class="link" data-a="volver">Hombres</button><b>${h(de(actual).nombre)}</b><button class="link" data-a="ver" data-v="${actual}">Acceso</button>${otros.length?`<div class="otros">${otros.map(x=>`<button class="chip" data-a="entrenar" data-v="${x.codigo}">${h(x.nombre)}</button>`).join('')}</div>`:''}`}
+function cerrarTaller(){actual=null;$('taller').hidden=true;document.body.style.overflow=''}
+addEventListener('storage',e=>{if(actual&&/-borrador$/.test(e.key||''))barra()});
+/* la bitácora de adentro guarda y lee por aquí, con la sesión de administrador */
+window.rpcMarco=async(fn,a)=>{try{return await rpc(fn,a)}catch(e){if(/sin_permiso|JWT/.test(e.message))cerrar();throw e}};
+/* el botón de atrás del celular vuelve a la lista en vez de salirse del panel */
+const hondo=()=>{if(!history.state?.h)history.pushState({h:1},'')};
+addEventListener('popstate',()=>{if(vista!=='entrar'&&vista!=='cargando')aLista()});
+async function aLista(){cerrarTaller();acceso=null;ir('lista',null);try{await traer();if(vista==='lista'&&!actual)pintar()}catch(e){if(/sin_permiso|JWT/.test(e.message))cerrar()}}
+
+/* ---------- acciones ---------- */
+async function traer(){L=await rpc('hombres_admin_lista')}
+const ir=(v,s)=>{vista=v;if(s!==undefined)sel=s;pintar();scrollTo(0,0)};
+/* al salir se borra lo de los hombres en este celular; si la sesión se venció sola, se conserva lo que falta por subir */
+async function cerrar(borrar){cerrarTaller();$('marcos').innerHTML='';if(LOCAL)DEMO.salirPanel();else await sb.auth.signOut();
+  if(borrar===true)Object.keys(localStorage).filter(k=>k.startsWith('gchp-')).forEach(k=>localStorage.removeItem(k));L=[];acceso=null;ir('entrar',null)}
+const A={
+ nuevo:()=>{hondo();ir('nuevo',null)},volver:()=>history.state?.h?history.back():aLista(),editar:()=>ir('editar'),
+ ver:async v=>{cerrarTaller();try{await traer()}catch(e){}ir('ver',v)},
+ entrenar:v=>{hondo();actual=v;acceso=null;let f=marcoDe(v);
+  if(f){try{f.contentWindow.sincronizar()}catch(e){}}else{f=document.createElement('iframe');f.dataset.c=v;f.title='Entrenamiento de '+de(v).nombre;f.src='../?ver='+v;$('marcos').append(f)}
+  [...$('marcos').children].forEach(x=>{x.hidden=x!==f});$('taller').hidden=false;document.body.style.overflow='hidden';barra()},
+ salir:()=>{const falta=L.some(x=>abierto(x.codigo)||(guardado(x.codigo,'-cola')||'[]')!=='[]');
+  if(falta&&!confirm('Hay entrenos en este celular que no se han terminado o no se han subido. Si sales, se pierden. ¿Salir de todos modos?'))return;return cerrar(true)},
+ clave:async()=>{const x=de(sel);if(!x.correo){alert('Primero ponle su correo, con ese va a entrar.');return ir('editar')}
+  if(x.clave!=='sin'&&!confirm(`¿Darle a ${x.nombre} una contraseña nueva? La que tiene deja de servir y se cierra en sus celulares.`))return;
+  const r=await rpc('hombres_admin_clave',{p_codigo:sel});acceso={...x,clave:r.clave};await traer();ir('ver')},
+ pausar:async()=>{const x=de(sel),p=x.estado==='activo';if(p&&!confirm(`¿Pausar el acceso de ${x.nombre}? No va a poder entrar hasta que lo reactives.`))return;
+  await rpc('hombres_admin_estado',{p_codigo:sel,p_estado:p?'pausado':'activo'});await traer();ir('ver')},
+ copiar:async(v,b)=>{try{await navigator.clipboard.writeText(mensaje(acceso));b.textContent='Copiado'}catch(e){getSelection().selectAllChildren($('msj'));b.textContent='Selecciónalo y cópialo'}}
+};
+const ERR={nombre:'Escribe el nombre.',correo:'Revisa el correo, no parece completo.',repetido:'Ya hay un hombre con ese correo.'};
+const F={
+ entrar:async()=>{const c=$('eCor').value.trim(),k=$('eCla').value;
+  if(LOCAL){if(!DEMO.entrarPanel(c,k))return'Correo o contraseña incorrectos.'}
+  else{const{error}=await sb.auth.signInWithPassword({email:c,password:k});if(error)return error.status===400?'Correo o contraseña incorrectos.':'No se pudo conectar. Vuelve a intentarlo.'}
+  try{await traer()}catch(e){if(/sin_permiso/.test(e.message)){await cerrar();setTimeout(()=>$('app').querySelector('.error').textContent='Esa cuenta no es de administrador.');return}throw e}
+  ir('lista',null)},
+ guardar:async()=>{const nuevo=vista==='nuevo',a={p_codigo:nuevo?null:sel,p_nombre:$('nNom').value,p_correo:$('nCor').value,p_ajustes:nuevo?{dias:+$('nDia').value,nivel:+$('nNiv').value,esc:$('nLug').value,peso:(k=>k>=30&&k<=300?k:null)(parseFloat($('nPeso').value.replace(',','.')))}:null},r=await rpc('hombres_admin_guardar',a);
+  if(r.error)return ERR[r.error];await traer();acceso=nuevo&&r.clave?{...de(r.codigo),clave:r.clave}:null;ir('ver',r.codigo)}
+};
+const fallo=e=>/sin_permiso|JWT/.test(e.message)?(cerrar(),'Tu sesión se cerró. Vuelve a entrar.'):'No se pudo conectar. Revisa tu internet y vuelve a intentarlo.';
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.v,b)}catch(e){alert(fallo(e))}b.disabled=false});
+$('app').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('.btn'),di=t=>{f.querySelector('.error').textContent=t||''};if(b.disabled)return;b.disabled=true;di('');
+  try{di(await F[f.dataset.f]())}catch(e){di(fallo(e))}b.disabled=false});
+
+(async()=>{
+  const hay=LOCAL?DEMO.enPanel():(await sb.auth.getSession()).data.session;
+  if(!hay)return ir('entrar');
+  try{await traer();ir('lista')}catch(e){if(/sin_permiso|JWT/.test(e.message))return cerrar();$('app').innerHTML='<section class="card">No se pudo abrir el panel. Revisa tu internet y vuelve a abrirlo.</section>'}
+})();
+</script>
+</body>
+</html>
